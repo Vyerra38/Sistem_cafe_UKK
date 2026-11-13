@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
+            $table->string('akun')->unique();   // Username (Kasir, Manager) atau nomor telepon (Pelanggan)
             $table->string('password');
+            $table->enum('role', ['kasir', 'manager', 'pelanggan']);
             $table->rememberToken();
             $table->timestamps();
         });
@@ -35,6 +35,7 @@ return new class extends Migration
             $table->longText('payload');
             $table->integer('last_activity')->index();
         });
+
     }
 
     /**
