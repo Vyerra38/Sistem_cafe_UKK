@@ -17,12 +17,20 @@ class bahan extends Model
         'harga_terakhir' => 'decimal:2',
     ];
 
+
+    public function resep()
+    {
+        return $this->hasMany(resep::class);
+    }
+    
+    // 1 liter = 1000ml , 1kg = 1000g
     public function faktor(): int
     {
-        return in_array($this->satuan_dasar(), ['kg', 'liter']) ? 1000 : 1;
+        return in_array($this->satuan_dasar, ['kg', 'liter']) ? 1000 : 1;
     }
 
-    public function satuan_dasar(): string
+    //satuan untuk menghitung resep dari kg ke g dari liter ke ml
+    public function satuan_hitung(): string
     {
         return ['kg' => 'g','liter' => 'ml'][$this -> satuan_dasar()] ?? $this->satuan_dasar();
     }
@@ -39,6 +47,6 @@ class bahan extends Model
 
     public function menipis(): float
     {
-        return (float) $this->stok_bahan() <= (float) $this->batas_min_stok();
+        return (float) $this->stok_dasar() <= (float) $this->batas_min_stok;
     }
 }

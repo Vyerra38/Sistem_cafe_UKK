@@ -17,9 +17,22 @@ class DatabaseSeeder extends Seeder
     {
         // User::factory(10)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::updateOrCreate(['akun' => 'manager'],[
+            'name' => 'Manager Senja',
+            'password' => ('manager123'),
+            'role' => 'manager'
+        ]);
+
+        User::updateOrCreate(['akun' => 'kasir'],[
+            'name' => 'Kasir Senja',
+            'password' => ('kasir123'),
+            'role' => 'kasir'
+        ]);
+
+        User::updateOrCreate(['akun' => '085624490000'],[
+            'name' => 'Pelanggan Senja',
+            'password' => ('pelanggan123'),
+            'role' => 'pelanggan'
         ]);
     }
 }

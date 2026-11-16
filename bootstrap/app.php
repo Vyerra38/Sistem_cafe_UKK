@@ -14,9 +14,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         //
+
+        $middleware->alias(['role' => \App\Http\Middleware\CekRole::class]);
+        $middleware->redirectTo(fn (Request $request) => route($request->user()->beranda()));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
-        );
+        $exceptions->render(function (illuminate\Auth\Access\AuthorizationException $e, Request $request) {
+            $pesan = "Sesi Anda telah berakhir. Silakan login kembali.";
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $pesan], 401);
+            }
+
+            return redirect()->route('login')->with('banner', $pesan());
+        });
     })->create();

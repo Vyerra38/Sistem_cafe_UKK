@@ -6,4 +6,16 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+        
+    --color-senja-maroon: #914f3d;      /* navbar */
+    --color-senja-red: #c56b4e;         /* tombol utama */
+    --color-senja-red-dark: #a9573c;    /* hover (turunan saya, tidak ada di desain) */
+    --color-senja-cream: #fff3ec;       /* latar halaman */
+    --color-senja-peach: #f4d6c8;       /* header tabel, panel */
+    --color-senja-caramel: #e6a18b;     /* aksen sekunder */
+    --color-senja-ink: #382923;         /* teks */
+    --color-senja-danger: #d9534f;
+    --color-senja-warning: #e5a642;
+    --color-senja-info: #5b8db8;
+    --color-senja-success: #4d9565;
 }

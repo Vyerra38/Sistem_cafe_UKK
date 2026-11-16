@@ -15,9 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('nama_bahan')->unique();
             $table->string('satuan_dasar');
-            $table->decimal('stok_bahan', 12, 3 );
-            $table->decimal('batas_min_stok', 12, 3);
-            $table->decimal('harga_terakhir', 12, 2);
+            $table->decimal('stok_bahan', 12, 3 )->default(0);
+            $table->decimal('batas_min_stok', 12, 3)->default(0);
+            $table->decimal('harga_terakhir', 12, 2)->default(0);
             $table->timestamps();
         });
     }

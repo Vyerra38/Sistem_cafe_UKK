@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\Contracts\HasApiTokens;
 
 #[Fillable(['name', 'akun', 'password','role'])]
 #[Hidden(['password', 'remember_token'])]
@@ -29,12 +29,8 @@ class User extends Authenticatable
         //otomatis di hash oleh laravel saat disimpan ke database
     }
 
-    public function beranda(): string
+    public function beranda(): string 
     {
-        return match ($this->role) {
-            'admin' => '/admin',
-            'kasir' => '/kasir',
-            default => '/',
-        };
+        return $this->role === 'manager' ? 'manager.menu' : 'kasir.menu';
     }
 }

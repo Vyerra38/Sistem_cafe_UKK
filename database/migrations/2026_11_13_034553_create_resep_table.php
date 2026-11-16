@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('pil_mejas', function (Blueprint $table) {
+        Schema::create('reseps', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('menu_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('bahan_id')->constrained();
+            $table->foreignId('menu_id')->constrained('menus')->cascadeOnDelete();
+            $table->foreignId('bahan_id')->constrained('bahans');
             $table->decimal('takaran', 12, 3);
             $table->unique(['menu_id','bahan_id']);
             $table->timestamps();
@@ -26,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('pil_mejas');
+        Schema::dropIfExists('reseps');
     }
 };

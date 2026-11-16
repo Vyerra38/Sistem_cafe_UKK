@@ -15,8 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('nama_menu')->unique();
             $table->decimal('harga_menu', 12, 2);
-            $table->string('kategori_menu');
-            $table->string('gambar_menu')->nullable();
+            $table->string('kategori_menu')->default('Umum');
             $table->boolean('tersedia')->default(true);
             $table->timestamps();
         });
