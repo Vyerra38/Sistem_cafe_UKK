@@ -23,6 +23,7 @@ Route::middleware('auth')->group(function(){
     Route::post('/password', [AuthController::class, 'simpanPassword'])->name('password.simpan');
 });
 
+//Manager
 Route::middleware(['auth','role:manager'])->prefix('manager')->name('manager.')->group(function(){
     Route::get('/', [ManagerController::class, 'dashboard'])->name('dashboard');
 
@@ -44,4 +45,9 @@ Route::middleware(['auth','role:manager'])->prefix('manager')->name('manager.')-
     Route::post('pembelian',[ManagerController::class,'simpanPembelian'])->name('pembelian.simpan');
 
     Route::get('laporan', [ManagerController::class,'laporan'])->name('laporan');
+});
+
+//Kasir
+Route::middleware(['auth','role:kasir'])->prefix('kasir')->name('kasir.')->group(function(){
+    Route::get('menu', fn () => 'Halaman Kasir (sementara)')->name('menu');
 });

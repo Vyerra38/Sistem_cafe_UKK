@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
@@ -14,13 +15,12 @@ return new class extends Migration
         Schema::create('pembelian_bahans', function (Blueprint $table) {
             $table->id();
             $table->date('tanggal');
-            $table->string('supplier')->nullable();
-            $table->foreignId('bahan_id')->constrained();
-            $table->decimal('jumlah', 12, 3);
-            $table->decimal('harga_satuan', 12, 2);
-            $table->decimal('total_harga', 14, 2);
+            $table->foreignId('bahan_id')->constrained('bahans')->restrictOnDelete();
+            $table->decimal('jumlah', 14, 3);
             $table->timestamps();
         });
+
+        DB::statement('ALTER TABLE pembelian_bahans ADD CONSTRAINT chk_pembelian_jumlah CHECK (jumlah > 0)');
     }
 
     /**

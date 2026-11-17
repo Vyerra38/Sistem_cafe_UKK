@@ -2,26 +2,33 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Bahan;
+use App\Support\Satuan;
 use Illuminate\Database\Seeder;
-use App\Models\bahan;
 
 class DemoSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        $susu = bahan::whereRaw('Lower(trim(nama)) = ?', ['susu UHT'])->first();
+        $baris = array_map('str_getcsv', file(
+            database_path('data/seeder/seed_stok_demo.csv'),
+            FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES
+        ));
+        array_shift($baris);  
 
-        if (!$susu) {
-           $this ->command->error('Bahan "Susu UHT" belum ada . Pastikan bahan tersebut sudah di import.');
-           return;
+        foreach ($baris as $b) {
+            [$nama, $jumlah, $satuan] = array_map('trim', $b);
+            $nama = Satuan::nama(preg_replace('/^\xEF\xBB\xBF/', '', $nama));
+            $sat = Satuan::normal($satuan);
+            $bahan = Bahan::where('nama_bahan', $nama)->first();
+
+            if (! $bahan || ! $sat) {
+                $this->command->error("Bahan $nama tidak ditemukan. Jalankan impor:data-awal dulu.");
+                continue;
+            }
+
+            // nilai DITETAPKAN (bukan ditambah) dan dijalankan ulang tetap hasil yang sama
+            $bahan->update(['stok_bahan' => Satuan::angka($jumlah) * $sat['faktor']]);
         }
-
-        $susu->update(['stok' => 0.3]);
-        $this->command->info('Susu UHT = 0.3 Liter (300 ml)');
-
     }
 }

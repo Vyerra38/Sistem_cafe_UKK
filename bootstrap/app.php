@@ -13,18 +13,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
-
         $middleware->alias(['role' => \App\Http\Middleware\CekRole::class]);
-        $middleware->redirectTo(fn (Request $request) => route($request->user()->beranda()));
+
+        //melindungi role dan di arah kan ke login
+        $middleware->redirectGuestsTo(fn(Request $request)=>route('login'));
+
+        //role sudah login akan di arahkan ke beranda sesuai peran
+        $middleware->redirectGuestsTo(fn(Request $request)=>route($request->user()->beranda())); 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (illuminate\Auth\Access\AuthorizationException $e, Request $request) {
-            $pesan = "Sesi Anda telah berakhir. Silakan login kembali.";
-            if ($request->expectsJson()) {
-                return response()->json(['message' => $pesan], 401);
-            }
-
-            return redirect()->route('login')->with('banner', $pesan());
-        });
-    })->create();
+    // semua request /api/* selalu dijawab JSON 
+    $exceptions->shouldRenderJsonWhen(
+        fn (Request $request, Throwable $e) => $request->is('api/*') || $request->expectsJson()
+    );
+})->create();
