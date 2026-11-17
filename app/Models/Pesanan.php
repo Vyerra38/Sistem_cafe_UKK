@@ -9,7 +9,7 @@ class Pesanan extends Model
     //
 
     protected $fillable = ['pelanggan_id', 'kasir_id', 'nomor_meja', 'dipesan_pada','metode_pembayaran', 'status_pesanan', 'subtotal', 'service', 'pajak', 'total',];
-    protected $casts = ['dipesan_pada' => 'detetime'];
+    protected $casts = ['dipesan_pada' => 'datetime'];
 
     public function items(){
         return $this->hasMany(DetailPesanan::class);

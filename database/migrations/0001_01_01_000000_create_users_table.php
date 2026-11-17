@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('akun')->unique();   // Username (Kasir, Manager) atau nomor telepon (Pelanggan)
             $table->string('password');
             $table->enum('role', ['kasir', 'manager', 'pelanggan']);
-            $table->boolean('wajib_ganti_passwoard')->default(false);
+            $table->boolean('wajib_ganti_password')->default(false);
             $table->rememberToken();
             $table->timestamps();
         });
