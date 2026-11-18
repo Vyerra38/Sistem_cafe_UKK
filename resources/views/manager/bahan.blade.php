@@ -9,11 +9,20 @@
     </div>   
 @endif
 
-<div class="flex items-center justify-between mb-4">
-    <h1 class="text-xl font-bold mb-3 text-senja-maroon">Kelola Bahan</h1>
-    <button type="button" onclick="document.getElementById('formMenu').showModal" class="px-4 py-3 text-sm font-semibold text-white bg-senja-red hover:bg-senja-red-dark">
-        + Tambah Menu
-    </button>
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <div>
+        <h1 class="text-xl font-bold mb-3 text-senja-maroon">Kelola Bahan</h1>
+        <p class="text-sm text-senja-ink opacity-70">
+            <small>Harga terakhir per
+                {{ $harga_terakhir ? \Carbon\Carbon::parse($harga_terakhir)->format('d/m/Y') : 'belum pernah' }}
+            </small>
+        </p>
+    </div>
+
+    <form method="POST" action="{{ route('manager.bahan.sinkron') }}">
+    @csrf
+    <button type="submit" class="bg-senja-red hover:bg-senja-red-dark text-white font-semibold rounded px-4 py-2">Perbarui Harga dari Supplier</button>
+    </form>
 </div>
 
 <form method="POST" action="{{ route('manager.bahan.simpan') }}"
@@ -24,13 +33,13 @@
     <div>
         <label>Satuan</label>
         <select name="satuan_dasar" class="w-full border border-senja-peach rounded px-3 py-2 bg-white focus:outline-none focus:border-senja-red focus:ring-1 focus:ring-senja-red">
-            @foreach (\App\Models\bahan::satuan as $s)
+            @foreach (\App\Models\bahan:: SATUAN as $s)
             <option value="{{ $s }}"@selected(old('satuan_dasar',$edit->satuan_dasar ?? '') === $s)>
                 {{ $s }}
             </option> 
             @endforeach
         </select>
-        @error('satuan_dasar')<p class="text-sm text-senja-danger mt-1">{{ $massage }}</p>@enderror
+        @error('satuan_dasar')<p class="text-sm text-senja-danger mt-1">{{ $message }}</p>@enderror
     </div>
     <div class="pt-6">
         <button type="submit" class="bg-senja-red hover:bg-senja-red-dark text-white font-semibold rounded px-4 py-2">Simpan</button>
@@ -46,7 +55,8 @@
             <tr>
                 <th class="p-2">Bahan</th>
                 <th class="p-2">Stok</th>
-                <th class="p-2">Batas Minimum</th>
+                <th class="p-2">Harga per satuan</th>
+                <th class="p-2">Aksi</th>
                 <th class="p-2"></th>
             </tr>
         </thead>
@@ -60,10 +70,15 @@
                     @endif
                 </td>
                 <td class="p-2">{{ Angka::fmt ($b->stok_bahan)}} {{ $b->satuan_dasar }}</td>
-                <td class="p-2">{{ Angka::fmt ($b->batas_min_stok)}}</td>
+                <td class="p-2">
+                    <div>Rp {{ number_format($b->harga_per_satuan, 2, ',', '.') }}</div>
+                    <div class="text-xs opacity-60">
+                        per {{ $b->harga_diperbarui_at?->format('d/m/Y') ?? 'belum pernah' }}
+                    </div>
+                </td>
                 <td class="p-2">
                     <div class="flex gap-3 item-center">
-                        <a class="uderline text-senja-red" hreaf="{{ route('manager.bahan',['edit => $b->id']) }}">Edit</a>
+                        <a class="underline text-senja-red" href="{{ route('manager.bahan',['edit' => $b->id]) }}">Edit</a>
                         <form method="POST" action="{{ route('manager.bahan.hapus',$b) }}"
                         onsubmit='return confirm(@json("Hapus bahan".$b->nama_bahan . "?"))'>
                         @csrf @method('DELETE')

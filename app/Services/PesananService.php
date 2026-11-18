@@ -18,16 +18,16 @@ class PesananService
     //urutan status yang di izinkan dan tidak boleh loncat
     private const URUTAN = ['Baru' => 'Diproses', 'Diproses' => 'Selesai'];
 
-    public function buat(array $items, int $nomorMeja, string $metode, ? User $kasir = null, ?User $pelanggan = null): Pesanan
+    public function buat(array $items, ?int $nomorMeja, string $metode, ?User $kasir = null, ?User $pelanggan = null): Pesanan
     {
-        if ($nomorMeja < 1 || $nomorMeja > 10) {
-        throw new PesananException('Nomor meja harus antara 1 sampai 10.');
-    }
-    if (! in_array($metode, ['Tunai', 'QRIS'], true)) {
-        throw new PesananException('Metode pembayaran harus Tunai atau QRIS.');
-    }
+        if ($pelanggan && $nomorMeja === null) {
+            throw new PesananException('Nomor meja wajib dipilih.');
+        }
+        if ($nomorMeja !== null && ($nomorMeja < 1 || $nomorMeja > 10)) {
+            throw new PesananException('Nomor meja harus antara 1 sampai 10.');
+        }
     
-    // gabungkan items yang menunya sama (menu A dua kali dianggap satu baris)
+    // menggabungkan items yang menunya sama (menu A dua kali dianggap satu baris)
     $jumlahPerMenu = [];
     foreach ($items as $it) {
         $jumlah = (int) ($it['jumlah'] ?? 0);
@@ -93,8 +93,6 @@ class PesananService
             throw new PesananException('Stok tidak cukup: '.implode('; ', $kurang).'.');
         }
 
-        //potong stok dan update stok
-        // potong stok. decrement() = UPDATE stok = stok - x
         foreach ($butuh as $bahanId => $perlu) {
             $bahan[$bahanId]->decrement('stok_bahan', $perlu);
         }
