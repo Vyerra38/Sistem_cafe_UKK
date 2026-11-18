@@ -16,9 +16,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('pelanggan_id')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('kasir_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->unsignedBigInteger('nomor_meja'); 
+            $table->unsignedTinyInteger('nomor_meja')->nullable(); 
             $table->dateTime('dipesan_pada');
-            $table->enum('metode_pembayaran',['Tunai','Qris']);  
+            $table->enum('metode_pembayaran',['Tunai','QRIS']);  
             $table->enum('status_pesanan',['Baru', 'Diproses', 'Selesai', 'Dibatalkan'])->default('Baru');
             $table->decimal('subtotal', 14,2)->default(0);
             $table->decimal('service', 14,2)->default(0);

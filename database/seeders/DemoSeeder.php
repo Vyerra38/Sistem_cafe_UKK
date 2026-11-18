@@ -27,7 +27,7 @@ class DemoSeeder extends Seeder
                 continue;
             }
 
-            // nilai DITETAPKAN (bukan ditambah) dan dijalankan ulang tetap hasil yang sama
+            // nilai DITETAPKAN dan dijalankan ulang tetap hasil yang sama
             $bahan->update(['stok_bahan' => Satuan::angka($jumlah) * $sat['faktor']]);
         }
     }

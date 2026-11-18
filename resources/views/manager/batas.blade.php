@@ -10,7 +10,7 @@
             <tr>
                 <th class="p-2">Bahan</th>
                 <th class="p-2">Stok</th>
-                <th class="p-2">Batas Minimum</th>
+                <th class="p-2">Batas Minimum Stok</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-senja-peach">
@@ -23,15 +23,15 @@
                     <span class="ml-2 text-xs bg-senja-warning text-senja-ink font-semibold rounded px-2 py-0.5">Menipis</span>
                     @endif
                 </td>
-                <td class="p-2">{{ Angka::fmt($b->stok) }} {{ $b->satuan }}</td>
+                <td class="p-2">{{ Angka::fmt($b->stok_bahan) }} {{ $b->satuan_dasar }}</td>
                 <td class="p-2">
                     <form method="POST" action="{{ route('manager.batas.simpan',$b) }}" class="flex gap-2 items-start">
                         @csrf
                         <div>
-                            <input name="batas_minimum"
-                            class="border border-senja-peach rounded px-2 py-1 w-32 bg-white focus:outline-none focus:border-senja-red focus:ring-1 focus:ring-senja-red" value="{{ $salah ? old('batas_minimum') : Angka::fmt($b->batas_minimum) }}">
+                            <input name="batas_min_stok"
+                            class="border border-senja-peach rounded px-2 py-1 w-32 bg-white focus:outline-none focus:border-senja-red focus:ring-1 focus:ring-senja-red" value="{{ $salah ? old('batas_min_stok') : Angka::fmt($b->batas_min_stok) }}">
                             @if ($salah)
-                            <p class="text-sm text-senja-danger mt-1">{{ $errors->getBag($bag)->first('batas_minimum') }}"></p> 
+                            <p class="text-sm text-senja-danger mt-1">{{ $errors->getBag($bag)->first('batas_min_stok') }}></p> 
                             @endif
                         </div>
                         <button type="submit" class="bg-senja-red hover:bg-senja-red-dark text-white font-semibold rounded px-3 py-1">Simpan</button>

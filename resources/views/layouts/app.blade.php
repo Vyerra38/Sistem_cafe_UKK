@@ -18,8 +18,8 @@
 
                 $navKasir = [
                     ['kasir.menu',      'kasir.menu*',      'Daftar Menu'],
-                    ['kasir.pesanan',   'kasir.pesanan*',   'Pesanan'],
-                    ['kasir.pelanggan', 'kasir.pelanggan*', 'Pelanggan'],
+                    ['kasir.pesanan',   'kasir.pesanan*',   'Daftar Pesanan'],
+                    ['kasir.pelanggan', 'kasir.pelanggan*', 'Reset Password Pelanggan'],
                 ];
 
                 $navManager = [
@@ -34,7 +34,7 @@
                 $navAktif = $role === 'kasir' ? $navKasir : ($role === 'manager' ? $navManager : []);
             @endphp
 
-            <nav class="w-52 shrink-0 bg-senja-maroon text-senja-cream p-4 flex flex-col gap-2">
+            <nav class="w-52 shrink-0 bg-senja-maroon text-senja-cream p-4 flex flex-col gap-2 sticky top-0 h-screen overflow-y-auto">
                 <div class="border-2 border-senja-peach text-center font-bold text-sm py-4 mb-2">
                     Kedai Kopi Senja
                 </div>

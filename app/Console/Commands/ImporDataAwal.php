@@ -57,7 +57,7 @@ class ImporDataAwal extends Command
                 $this->dilewati[] = 'bahan tidak valid: '.json_encode($r);
                 continue;
             }
-            // sudah ada (cari lewat kode, lalu nama)? lewati supaya tidak ganda
+            // jika sudah ada (cari lewat kode, lalu nama)? lewati supaya tidak ganda
             $ada = ($kode !== '' ? Bahan::where('kode', $kode)->first() : null)
                 ?? Bahan::where('nama_bahan', $nama)->first();
             if ($ada) {
@@ -71,7 +71,7 @@ class ImporDataAwal extends Command
                 'stok_bahan' => Satuan::angka($r['stok_awal'] ?? 0) * $sat['faktor'],
                 'harga_per_satuan' => Satuan::angka($r['harga_per_satuan'] ?? 0) / $sat['faktor'],
                 'harga_diperbarui_at' => now(),
-                'batas_min_stok' => 0,   // aturan soal: batas minimum awal 0
+                'batas_min_stok' => 0,  
             ]);
             $this->hitung['bahan']++;
         }
@@ -129,7 +129,7 @@ class ImporDataAwal extends Command
                 $this->dicocokkan[] = "\"$nama\" -> \"{$bahan->nama_bahan}\"";
             }
 
-            // takaran juga dinormalkan dan harus sejenis dengan satuan dasar bahan
+            // takaran dinormalkan dan harus sejenis dengan satuan dasar bahan
             $sat = Satuan::normal($r['satuan'] ?? '') ?? ['base' => $bahan->satuan_dasar, 'faktor' => 1];
             if ($sat['base'] !== $bahan->satuan_dasar) {
                 $this->dilewati[] = "$label (satuan tidak cocok)";
@@ -161,13 +161,12 @@ class ImporDataAwal extends Command
             return [$b1, true];
         }
         $rasio = $d1 / max(strlen($n), strlen($b1->nama_bahan));
-        // sangat dekat (1 huruf beda, atau <=12%) DAN unik (tidak seri dengan kandidat lain)
         $cukupDekat = $d1 <= 1 || ($d1 <= 3 && $rasio <= 0.12);
 
         return ($cukupDekat && $d1 < $d2) ? [$b1, false] : [null, false];
     }
 
-    // baca CSV: tahan BOM dan baris kosong; kunci array = nama kolom di header
+    // baca CSV, kunci array = nama kolom di header
     private function baca(string $path): array
     {
         $isi = preg_replace('/^\xEF\xBB\xBF/', '', file_get_contents($path));

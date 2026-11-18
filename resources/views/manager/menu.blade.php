@@ -18,7 +18,11 @@
     <h2 class="text-lg font-bold text-senja-ink">{{ $edit ? 'Edit Menu':'Tambah Menu' }}</h2>
     <x-input name="nama_menu" label="Nama Menu" :value="$edit->nama_menu ??  ''"/>
     <x-input name="harga_menu" label="Harga" :value="$edit->harga_menu ?? ''"/>
-    <x-input name="kategori_menu" label="Kategori" :value="$edit->kategori_menu ?? ''"/>
+    <select name="kategori_menu" class="w-full border border-stone-300 rounded px-3 py-2 bg-white">
+        @foreach (\App\Models\Menu::KATEGORI as $k)
+        <option value="{{ $k }}" @selected(old('kategori_menu', $edit->kategori_menu ?? '') === $k)>{{ $k }}</option>
+        @endforeach
+    </select>
     <div class="pt-6 md:col-span-4">
        @if ($edit)
        <a href="{{ route('manager.menu') }}"
@@ -34,8 +38,8 @@
 </dialog>
 
 {{-- tabel menu --}}
-    <table class="w-full text-sm bg-white border-collapse text-senja-ink">
-        <thead class="bg-white text-leaf">
+    <table class="w-full bg-white rounded shadow text-sm border border-senja-peach">
+        <thead class="bg-senja-peach text-senja-ink text-left">
             <tr>
                 <th class="p-2">Menu</th>
                 <th class="p-2">Kategori</th>
@@ -56,9 +60,9 @@
             <td class="p-2">{{ Angka::rp($m->hpp()) }}</td>
             <td class="p-2">{{ Angka::rp($m->harga_menu - $m->hpp()) }}</td>
             <td class="p-2">
-                @if (! $m->aktif) Nonaktif
+                @if (! $m->tersedia) Nonaktif
                 @elseif ($m->resep->isEmpty()) Belum ada resep
-                @else Maks {{ $m->porsimax() }} porsi @endif
+                @else Maks {{ $m->porsimaks() }} porsi @endif
             </td>
             <td class="p-2"><a class="underline text-senja-red" href="{{ route('manager.menu', ['edit' => $m->id]) }}">Edit</a></td>
         </tr>

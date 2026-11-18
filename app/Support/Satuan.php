@@ -31,7 +31,7 @@ class Satuan
     }
 
     // "1.5", "1,5", "Rp 18.000" -> float
-    public static function angka($nilai): float
+    public static function angka(string|int|float|null $nilai): float
     {
         $s = str_ireplace(["\xC2\xA0", ' ', 'Rp'], '', (string) $nilai);
         if ($s === '') {
