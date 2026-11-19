@@ -4,7 +4,11 @@
 @section('isi')
 <h1 class="text-xl font-bold mb-3 text-senja-maroon">Laporan</h1>
 
-<h2 class="font-bold mb-2">Penjualan per menu</h2>
+<h2 class="font-bold mb-1">Penjualan per menu</h2>
+<p class="text-sm text-senja-ink mb-2">
+    Harga bahan per
+    {{ $hargaTanggal ? \Carbon\Carbon::parse($hargaTanggal)->format('d/m/Y') : 'belum pernah diperbarui' }}
+</p>
 <form method="GET" action="{{ route('manager.laporan') }}" class="flex gap-3 items-end mb-3">
     <x-input name="dari" label="Dari" type="date" :value="$dari" />
     <x-input name="sampai" label="Sampai" type="date" :value="$sampai" />

@@ -66,7 +66,7 @@ class Menu extends Model
             return 'Belum ada resep';
         }
         if ($this->porsiMaks() < 1){
-            return 'habis';
+            return 'Habis';
         }
 
         return 'Tersedia';

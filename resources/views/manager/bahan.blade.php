@@ -26,11 +26,12 @@
 </div>
 
 <form method="POST" action="{{ route('manager.bahan.simpan') }}"
-    class="bg-white p-4 rounded shadow mb-6 grid gap-3 md:grid-cols-3 items-start border border-senja-peach">
+    class="bg-white p-4 rounded shadow mb-6 grid gap-3 items-start border border-senja-peach">
     @csrf
+    <h2 class="text-lg font-bold text-senja-ink mb-4">{{ $edit ? 'Edit Bahan':'Tambah Bahan' }}</h2>
     <input type="hidden" name="id" value="{{ $edit->id ?? '' }}">
     <x-input name="nama_bahan" label="Nama Bahan" :value="$edit->nama_bahan ?? ''" class="w-full border border-senja-peach rounded px-3 py-2 bg-white focus:outline-none focus:border-senja-red focus:ring-1 focus:ring-senja-red" />
-    <div>
+    <div class="grid gap-4">
         <label>Satuan</label>
         <select name="satuan_dasar" class="w-full border border-senja-peach rounded px-3 py-2 bg-white focus:outline-none focus:border-senja-red focus:ring-1 focus:ring-senja-red">
             @foreach (\App\Models\bahan:: SATUAN as $s)
@@ -41,10 +42,10 @@
         </select>
         @error('satuan_dasar')<p class="text-sm text-senja-danger mt-1">{{ $message }}</p>@enderror
     </div>
-    <div class="pt-6">
-        <button type="submit" class="bg-senja-red hover:bg-senja-red-dark text-white font-semibold rounded px-4 py-2">Simpan</button>
+    <div class="pt-6 mt-4 mb-4 flex gap-2">
+        <button type="submit" class="w-32 h-12 flex items-center justify-center bg-senja-red hover:bg-senja-red-dark text-white font-semibold rounded px-4 py-2">Simpan</button>
         @if ($edit)
-        <a href="{{ route('manager.bahan') }}" class="ml-2 underline text-senja-red">Batal</a>   
+        <a href="{{ route('manager.bahan') }}" class="w-32 h-12 inline-flex items-center justify-center bg-senja-red hover:bg-senja-red-dark text-white font-semibold rounded px-4 py-2">Batal</a>   
         @endif  
     </div>
 </form>

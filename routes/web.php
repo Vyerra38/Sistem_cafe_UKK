@@ -5,8 +5,6 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ManagerController;
 use App\Http\Controllers\KasirController;
-use App\Models\Pesanan;
-use PHPUnit\Logging\OpenTestReporting\Status;
 
 Route::get('/', function (Request $request) {
     $user = $request->user();
@@ -31,16 +29,16 @@ Route::middleware(['auth','role:manager'])->prefix('manager')->name('manager.')-
     Route::get('/', [ManagerController::class, 'dashboard'])->name('dashboard');
 
     Route::get('menu',[ManagerController::class,'menu'])->name('menu');
-    Route::post('menu',[ManagerController::class,'simpanmenu'])->name('menu.simpan');
+    Route::post('menu',[ManagerController::class,'simpanMenu'])->name('menu.simpan');
     Route::post('menu/{menu}/toggle',[ManagerController::class, 'toggleMenu'])->name('menu.toggle');
 
     Route::get('resep',[ManagerController::class,'resep'])->name('resep');
-    Route::post('resep',[ManagerController::class,'simpanresep'])->name('resep.simpan');
-    Route::delete('resep/hapus/{resep}',[ManagerController::class,'hapusresep'])->name('resep.hapus');
+    Route::post('resep/{menu}',[ManagerController::class,'simpanResep'])->name('resep.simpan');
+    Route::delete('resep/hapus/{resep}',[ManagerController::class,'hapusResep'])->name('resep.hapus');
 
     Route::get('bahan',[ManagerController::class,'bahan'])->name('bahan');
-    Route::post('bahan',[ManagerController::class,'simpanbahan'])->name('bahan.simpan');
-    Route::delete('bahan/{bahan}',[ManagerController::class,'hapusbahan'])->name('bahan.hapus');
+    Route::post('bahan',[ManagerController::class,'simpanBahan'])->name('bahan.simpan');
+    Route::delete('bahan/{bahan}',[ManagerController::class,'hapusBahan'])->name('bahan.hapus');
     Route::post('bahan/sinkron-harga', [ManagerController::class, 'sinkronHarga'])->name('bahan.sinkron');
     
     Route::get('batas', [ManagerController::class,'batas'])->name('batas');

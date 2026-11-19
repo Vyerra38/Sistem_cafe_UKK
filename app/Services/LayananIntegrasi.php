@@ -17,6 +17,7 @@ class LayananIntegrasi
                     'X-API-Key' => config('services.layanan.key'),
                     'Accept'    => 'application/json',
                 ])
+                ->connectTimeout(3)
                 ->timeout(5)
                 ->get(rtrim(config('services.layanan.url'), '/') . '/' . ltrim($path, '/'));
 

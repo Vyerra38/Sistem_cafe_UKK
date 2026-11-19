@@ -19,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn(Request $request)=>route('login'));
 
         //role sudah login akan di arahkan ke beranda sesuai peran
-        $middleware->redirectGuestsTo(fn(Request $request)=>route($request->user()->beranda())); 
+        $middleware->redirectUsersTo(fn(Request $request)=>route($request->user()->beranda())); 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
     // semua request /api/* selalu dijawab JSON 

@@ -9,6 +9,11 @@
         + Tambah Menu
     </button>
 </div>
+ <p class="mb-3 text-sm">Harga bahan per tanggal
+    <strong>
+        {{ $harga_terakhir ? \Carbon\Carbon::parse($harga_terakhir)->format('d/m/Y') : 'belum pernah diperbarui' }}
+    </strong>
+</p>
 
 {{-- form tambah dan edit --}}
 <dialog id="formMenu" class="w-full m-auto max-w-lg rounded-md p-0 backdrop:bg-black/40">
@@ -60,15 +65,24 @@
             <td class="p-2">{{ Angka::rp($m->hpp()) }}</td>
             <td class="p-2">{{ Angka::rp($m->harga_menu - $m->hpp()) }}</td>
             <td class="p-2">
-                @if (! $m->tersedia) Nonaktif
-                @elseif ($m->resep->isEmpty()) Belum ada resep
-                @else Maks {{ $m->porsimaks() }} porsi @endif
+                {{ $m->status() }}
+                @if ($m->status() === 'Tersedia')
+                <span class="text-xs">(maks {{ $m->porsiMaks() }} porsi)</span>
+                @endif
             </td>
-            <td class="p-2"><a class="underline text-senja-red" href="{{ route('manager.menu', ['edit' => $m->id]) }}">Edit</a></td>
+            <td class="p-2">
+                <div class="flex gap-3 items-center">
+                    <a class="underline text-senja-red" href="{{ route('manager.menu', ['edit' => $m->id]) }}">Edit</a>
+                    <form method="POST" action="{{ route('manager.menu.toggle', $m) }}">
+                        @csrf
+                        <button type="submit" class="underline text-senja-red">{{ $m->tersedia ? 'Nonaktifkan' : 'Aktifkan' }}</button>
+                    </form>
+                </div>
+            </td>
         </tr>
-        @endforeach
+        @endforeach 
         </tbody>
-    </table>    
+    </table>   
     
     @if ($edit || $errors->any())
     <script>document.getElementById('formMenu').showModal();</script>  
