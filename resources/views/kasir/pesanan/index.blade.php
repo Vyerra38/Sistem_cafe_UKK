@@ -2,10 +2,8 @@
 @extends('layouts.app')
 @section('judul', 'Pesanan')
 @section('isi')
-<div class="flex items-center justify-between mb-3">
-    <h1 class="text-xl font-bold text-senja-maroon">Pesanan</h1>
-    <a href="{{ route('kasir.pesanan.buat') }}" class="px-4 py-2 text-sm font-semibold text-white bg-senja-red hover:bg-senja-red-dark">+ Buat Pesanan</a>
-</div>
+
+<h1 class="text-xl font-bold text-senja-maroon">Pesanan</h1>
 
 @php
     $filter = ['' => 'Semua', 'Baru' => 'Baru', 'Diproses' => 'Diproses', 'Selesai' => 'Selesai', 'Dibatalkan' => 'Dibatalkan'];

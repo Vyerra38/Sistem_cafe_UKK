@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Models\Bahan;
+use App\Models\Pesanan;
 use App\Models\Resep;
 use App\Models\PembelianBahan;
 use App\Support\Pesan;
@@ -225,7 +226,24 @@ class ManagerController extends Controller
         $rata_margin = $menuBerResep->avg(fn($m) => $m->margin());
         $hargaTanggal = Bahan::max('harga_diperbarui_at');
 
-        return view('manager.laporan', compact('penjualan', 'menipis', 'menus', 'dari', 'sampai', 'hargaTanggal', 'rata_hpp','rata_margin'));
+        // jumlah pesanan perjam dan pesanan dibatalkan tidak dihitung
+        $perJam = Pesanan::query()
+            ->where('status_pesanan', '!=', 'Dibatalkan')
+            ->whereBetween('dipesan_pada', [$dari . ' 00:00:00', $sampai . ' 23:59:59'])
+            ->selectRaw('HOUR(dipesan_pada) as jam, COUNT(*) as jumlah')
+            ->groupBy('jam')
+            ->pluck('jumlah', 'jam');   
+
+        $jamRamai = collect();
+        if ($perJam->isNotEmpty()) {
+            // dari jam pertama sampai jam terakhir yang ada pesanan; jam tanpa pesanan bernilai 0
+            foreach (range($perJam->keys()->min(), $perJam->keys()->max()) as $jam) {
+                $jamRamai->push(['jam' => $jam, 'jumlah' => (int) ($perJam[$jam] ?? 0)]);
+            }
+        }
+        $puncak = $jamRamai->max('jumlah') ?? 0;  // jumlah satu pesanan dalam satu jam 
+
+        return view('manager.laporan', compact('penjualan', 'menipis', 'menus', 'dari', 'sampai', 'hargaTanggal', 'rata_hpp', 'rata_margin', 'jamRamai', 'puncak'));
     }
 
     // menyingkronkan harga dari supplier 

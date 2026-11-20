@@ -29,7 +29,7 @@
             <x-input name="sampai" label="Sampai" type="date" :value="$sampai" />
             <button class="bg-senja-caramel text-senja-ink font-semibold rounded px-4 py-2">Tampilkan</button>
         </form>
-        <div class="max-h-96 overflow-y-auto rounded border border-senja-peach">
+        <div class="overflow-x-auto border border-senja-peach">
             <table class="w-full bg-white rounded shadow text-sm border border-senja-peach">
                 <thead class="bg-senja-peach text-left">
                     <tr>
@@ -48,6 +48,39 @@
                     @empty
                         <tr>
                             <td class="p-2" colspan="3">Belum ada penjualan pada periode ini.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-5">
+            <h2 class="font-bold mb-2">Jam ramai (jumlah pesanan per jam)</h2>
+            <table class="w-full bg-white rounded shadow text-sm border border-senja-peach mb-8">
+                <thead class="bg-senja-peach text-senja-ink text-left">
+                    <tr>
+                        <th class="p-2">Jam</th>
+                        <th class="p-2 text-right">Jumlah pesanan</th>
+                        <th class="p-2 w-1/2">Grafik</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-senja-peach">
+                    @forelse ($jamRamai as $j)
+                        <tr class="{{ $puncak > 0 && $j['jumlah'] === $puncak ? 'bg-senja-warning/20' : '' }}">
+                            <td class="p-2">
+                                {{ sprintf('%02d.00 - %02d.59', $j['jam'], $j['jam']) }}
+                                @if ($puncak > 0 && $j['jumlah'] === $puncak)
+                                    <span class="ml-2 text-xs font-semibold">Puncak</span>
+                                @endif
+                            </td>
+                            <td class="p-2 text-right tabular-nums">{{ $j['jumlah'] }}</td>
+                            <td class="p-2">
+                                <div class="h-3 rounded bg-senja-red"
+                                    style="width: {{ $puncak > 0 ? round(($j['jumlah'] / $puncak) * 100) : 0 }}%"></div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td class="p-2" colspan="3">Belum ada pesanan pada periode ini.</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -202,6 +202,8 @@ Seeder mengambil data dari file `seed_stok_demo.csv` dan menetapkan jumlah stok 
 
 ### Hak akses: route dikelompokkan per peran (role:manager, role:kasir) dan diperiksa di server oleh CekRole, sehingga peran yang salah mendapat 403 walau URL diketik langsung.
 
+### Laporan jam ramai berada di halaman Laporan dengan filter tanggal yang sama. Pesanan Dibatalkan tidak dihitung. Jam diambil dari waktu pesanan dibuat dengan zona waktu Asia/Jakarta.
+
 ## 8. Lembar Self-Check
 
 Klaim di bawah ditulis berdasarkan pengujian yang saya jalankan sendiri pada sistem yang berjalan.
@@ -368,7 +370,7 @@ Klaim di bawah ditulis berdasarkan pengujian yang saya jalankan sendiri pada sis
 
 **O4 – Laporan Jam Ramai**
 
-- Status: Tidak dikerjakan.
+- **Klaim: Ya**
 
 **O5 – Reset Password melalui Email**
 
