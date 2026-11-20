@@ -40,9 +40,6 @@ Route::middleware(['auth','role:manager'])->prefix('manager')->name('manager.')-
     Route::post('bahan',[ManagerController::class,'simpanBahan'])->name('bahan.simpan');
     Route::delete('bahan/{bahan}',[ManagerController::class,'hapusBahan'])->name('bahan.hapus');
     Route::post('bahan/sinkron-harga', [ManagerController::class, 'sinkronHarga'])->name('bahan.sinkron');
-    
-    Route::get('batas', [ManagerController::class,'batas'])->name('batas');
-    Route::post('batas/{bahan}', [ManagerController::class, 'simpanBatas'])->name('batas.simpan');
 
     Route::get('pembelian', [ManagerController::class,'pembelian'])->name('pembelian');
     Route::post('pembelian',[ManagerController::class,'simpanPembelian'])->name('pembelian.simpan');

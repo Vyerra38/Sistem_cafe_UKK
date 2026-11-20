@@ -42,6 +42,7 @@
         </select>
         @error('satuan_dasar')<p class="text-sm text-senja-danger mt-1">{{ $message }}</p>@enderror
     </div>
+    <x-input name="batas_min_stok" label="Batas Minimum" :value="(float) ($edit->batas_min_stok ?? 0)" class="w-full border border-senja-peach rounded px-3 py-2 bg-white focus:outline-none focus:border-senja-red focus:ring-1 focus:ring-senja-red" />
     <div class="pt-6 mt-4 mb-4 flex gap-2">
         <button type="submit" class="w-32 h-12 flex items-center justify-center bg-senja-red hover:bg-senja-red-dark text-white font-semibold rounded px-4 py-2">Simpan</button>
         @if ($edit)
@@ -56,6 +57,7 @@
             <tr>
                 <th class="p-2">Bahan</th>
                 <th class="p-2">Stok</th>
+                <th class="p-2">Batas Minimum Stok</th>
                 <th class="p-2">Harga per satuan</th>
                 <th class="p-2">Aksi</th>
                 <th class="p-2"></th>
@@ -71,6 +73,7 @@
                     @endif
                 </td>
                 <td class="p-2">{{ Angka::fmt ($b->stok_bahan)}} {{ $b->satuan_dasar }}</td>
+                <td class="p-2">{{ Angka::fmt($b->batas_min_stok) }} {{ $b->satuan_dasar }}</td>
                 <td class="p-2">
                     <div>Rp {{ number_format($b->harga_per_satuan, 2, ',', '.') }}</div>
                     <div class="text-xs opacity-60">

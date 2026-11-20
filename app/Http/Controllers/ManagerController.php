@@ -13,6 +13,7 @@ use App\Support\Satuan;
 use App\Models\DetailPesanan;
 use Illuminate\Support\Facades\DB;
 use App\Services\LayananIntegrasi;
+use Illuminate\Validation\Rules\Numeric;
 
 class ManagerController extends Controller
 {
@@ -40,16 +41,19 @@ class ManagerController extends Controller
             [
                 'nama_bahan' => ['required', Rule::unique('bahans', 'nama_bahan')->ignore($id)],
                 'satuan_dasar' => ['required', Rule::in(Bahan::SATUAN)],
+                'batas_min_stok' => 'required|numeric|min:0'
             ],
             Pesan::WAJIB + [
                 'nama_bahan.required' => 'Nama bahan wajib diisi.',
                 'nama_bahan.unique' => 'Nama bahan sudah digunakan.',
                 'satuan_dasar.in' => 'Satuan harus g, ml, atau pcs.',
+                'batas_min_stok.numeric'   => 'Batas minimum harus berupa angka tidak negatif.',
+                'batas_min_stok.min'       => 'Batas minimum harus berupa angka tidak negatif.',
             ],
-            ['nama_bahan' => 'Nama bahan', 'satuan_dasar' => 'Satuan']
+            ['nama_bahan' => 'Nama bahan', 'satuan_dasar' => 'Satuan', 'batas_min_stok' => 'Batas minimum']
         );
 
-        $data = ['nama_bahan' => $r->nama_bahan, 'satuan_dasar' => $r->satuan_dasar];
+        $data = ['nama_bahan' => $r->nama_bahan, 'satuan_dasar' => $r->satuan_dasar, 'batas_min_stok' => $r->batas_min_stok];
         if ($id) {
             $bahan = Bahan::findOrFail($id);
             if ($bahan->satuan_dasar !== $r->satuan_dasar && Resep::where('bahan_id', $bahan->id)->exists()) {
@@ -74,27 +78,6 @@ class ManagerController extends Controller
         }
         $bahan->delete();
         return back()->with('toast', 'Bahan dihapus.');
-    }
-
-    //batas minimum stok
-    public function batas()
-    {
-        return view('manager.batas', ['bahan' => Bahan::orderBy('nama_bahan')->get()]);
-    }
-
-    public function simpanBatas(Request $r, Bahan $bahan)
-    {
-        $r->validateWithBag(
-            'b' . $bahan->id,
-            ['batas_min_stok' => 'required|numeric|min:0'],
-            Pesan::WAJIB + [
-                'batas_min_stok.numeric' => 'Batas minimum harus berupa angka tidak negatif.',
-                'batas_min_stok.min' => 'Batas minimum harus berupa angka tidak negatif.'
-            ],
-            ['batas_min_stok' => 'Batas minimum']
-        );
-        $bahan->update(['batas_min_stok' => $r->batas_min_stok]);
-        return back()->with('toast', 'Batas minimum stok disimpan.');
     }
 
     //kelola menu
@@ -271,9 +254,13 @@ class ManagerController extends Controller
 
         $menipis = Bahan::orderBy('nama_bahan')->get()->filter(fn($b) => $b->menipis());
         $menus = Menu::with('resep.bahan')->orderBy('nama_menu')->get();
+        // menghitung rata rata margin dan hpp (hanya menu yang sudah punya resep)
+        $menuBerResep = $menus->filter(fn($m) => $m->resep->isNotEmpty());
+        $rata_hpp = $menuBerResep->avg(fn($m) => $m->hpp());
+        $rata_margin = $menuBerResep->avg(fn($m) => $m->margin());
         $hargaTanggal = Bahan::max('harga_diperbarui_at');
 
-        return view('manager.laporan', compact('penjualan', 'menipis', 'menus', 'dari', 'sampai', 'hargaTanggal'));
+        return view('manager.laporan', compact('penjualan', 'menipis', 'menus', 'dari', 'sampai', 'hargaTanggal', 'rata_hpp','rata_margin'));
     }
 
     // menyingkronkan harga dari supplier 

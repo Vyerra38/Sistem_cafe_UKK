@@ -26,7 +26,6 @@
                     ['manager.menu',      'manager.menu*',      'Kelola Menu'],
                     ['manager.resep',     'manager.resep*',     'Kelola Resep'],
                     ['manager.bahan',     'manager.bahan*',     'Kelola Bahan'],
-                    ['manager.batas',     'manager.batas*',     'Batas Minimum Stok'],
                     ['manager.pembelian', 'manager.pembelian*', 'Catat Pembelian'],
                     ['manager.laporan',   'manager.laporan*',   'Laporan'],
                 ];
