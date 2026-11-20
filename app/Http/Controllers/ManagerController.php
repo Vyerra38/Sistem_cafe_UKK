@@ -32,41 +32,6 @@ class ManagerController extends Controller
         return view('manager.bahan', compact('bahan', 'edit', 'jumlah_menipis', 'harga_terakhir'));
     }
 
-    public function simpanBahan(Request $r)
-    {
-
-        $r->merge(['nama_bahan' => Satuan::nama((string) $r->input('nama_bahan'))]);
-        $id = $r->input('id') ?: null;
-        $r->validate(
-            [
-                'nama_bahan' => ['required', Rule::unique('bahans', 'nama_bahan')->ignore($id)],
-                'satuan_dasar' => ['required', Rule::in(Bahan::SATUAN)],
-                'batas_min_stok' => 'required|numeric|min:0'
-            ],
-            Pesan::WAJIB + [
-                'nama_bahan.required' => 'Nama bahan wajib diisi.',
-                'nama_bahan.unique' => 'Nama bahan sudah digunakan.',
-                'satuan_dasar.in' => 'Satuan harus g, ml, atau pcs.',
-                'batas_min_stok.numeric'   => 'Batas minimum harus berupa angka tidak negatif.',
-                'batas_min_stok.min'       => 'Batas minimum harus berupa angka tidak negatif.',
-            ],
-            ['nama_bahan' => 'Nama bahan', 'satuan_dasar' => 'Satuan', 'batas_min_stok' => 'Batas minimum']
-        );
-
-        $data = ['nama_bahan' => $r->nama_bahan, 'satuan_dasar' => $r->satuan_dasar, 'batas_min_stok' => $r->batas_min_stok];
-        if ($id) {
-            $bahan = Bahan::findOrFail($id);
-            if ($bahan->satuan_dasar !== $r->satuan_dasar && Resep::where('bahan_id', $bahan->id)->exists()) {
-                return back()->withInput()->withErrors(['satuan_dasar' => 'Satuan tidak dapat diubah karena bahan dipakai pada resep.']);
-            }
-            $bahan->update($data);
-        } else {
-            Bahan::create($data);
-        }
-
-        return redirect()->route('manager.bahan')->with('toast', 'Bahan berhasil disimpan.');
-    }
-
     public function hapusBahan(Bahan $bahan)
     {
         if (Resep::where('bahan_id', $bahan->id)->exists()) {

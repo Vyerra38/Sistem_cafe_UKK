@@ -15,28 +15,20 @@
     </form>
 
     @if ($menu)
-        <p class="mb-2">HPP Menu <strong>{{ $menu->nama_menu }}</strong>:{{ Angka::rp($menu->hpp()) }}
+        <p class="mb-2">HPP Menu <strong>{{ $menu->nama_menu }}</strong>: {{ Angka::rp($menu->hpp()) }}
             (harga jual {{ Angka::rp($menu->harga_menu) }})</p>
         <table class="w-full bg-white rounded shadow text-sm border border-senja-peach">
             <thead class="bg-senja-peach text-senja-ink text-left">
                 <tr>
                     <th class="p-2">Bahan</th>
                     <th class="p-2">Takaran</th>
-                    <th class="p-2">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach ($menu->resep as $rc)
                     <tr>
                         <td class="p-2">{{ $rc->bahan->nama_bahan }}</td>
-                        <td class="p-2">{{ Angka::fmt($rc->takaran) }}{{ $rc->bahan->satuan_dasar }}</td>
-                        <td class="p-2">
-                            <form method="POST" action="{{ route('manager.resep.hapus', $rc) }}"
-                                onsubmit="return confirm('Hapus bahan dari resep?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="text-senja-danger underline">Hapus</button>
-                            </form>
-                        </td>
+                        <td class="p-2">{{ Angka::fmt($rc->takaran) }} {{ $rc->bahan->satuan_dasar }}</td>
                     </tr>
                 @endforeach
             </tbody>
