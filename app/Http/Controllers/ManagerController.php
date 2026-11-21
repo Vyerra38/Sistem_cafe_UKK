@@ -33,6 +33,35 @@ class ManagerController extends Controller
         return view('manager.bahan', compact('bahan', 'edit', 'jumlah_menipis', 'harga_terakhir'));
     }
 
+    public function simpanBahan(Request $r)
+{
+    // "Susu UHT", " susu uht ", "SUSU  UHT" dianggap sama: rapikan SEBELUM validasi
+    $r->merge(['nama_bahan' => Satuan::nama((string) $r->input('nama_bahan'))]);
+
+    $r->validate(
+        [
+            'nama_bahan'   => ['required', 'max:100', Rule::unique('bahans', 'nama_bahan')],
+            'satuan_dasar' => ['required', Rule::in(Bahan::SATUAN)],
+        ],
+        Pesan::WAJIB + [
+            'nama_bahan.required' => 'Nama bahan wajib diisi.',
+            'nama_bahan.unique'   => 'Nama bahan sudah digunakan.',
+            'nama_bahan.max'      => 'Nama bahan terlalu panjang.',
+            'satuan_dasar.in'     => 'Satuan harus g, ml, atau pcs.',
+        ],
+        ['nama_bahan' => 'Nama bahan', 'satuan_dasar' => 'Satuan']
+    );
+
+    // stok awal 0 (bertambah lewat Catat Pembelian), harga 0 sampai diisi Supplier
+    Bahan::create([
+        'nama_bahan'   => $r->nama_bahan,
+        'satuan_dasar' => $r->satuan_dasar,
+    ]);
+
+    return redirect()->route('manager.bahan')
+        ->with('toast', 'Bahan ditambahkan. Harga akan terisi saat sinkron dari Supplier.');
+}
+
     public function hapusBahan(Bahan $bahan)
     {
         if (Resep::where('bahan_id', $bahan->id)->exists()) {
@@ -44,6 +73,24 @@ class ManagerController extends Controller
         }
         $bahan->delete();
         return back()->with('toast', 'Bahan dihapus.');
+    }
+
+    public function simpanBatas(Request $r, Bahan $bahan)
+    {
+        $r->validateWithBag(
+            'b' . $bahan->id,
+            ['batas_min_stok' => 'required|numeric|min:0|max:99999999'],
+            Pesan::WAJIB + [
+                'batas_min_stok.numeric' => 'Batas minimum harus berupa angka tidak negatif.',
+                'batas_min_stok.min'     => 'Batas minimum harus berupa angka tidak negatif.',
+                'batas_min_stok.max'     => 'Batas minimum terlalu besar.',
+            ],
+            ['batas_min_stok' => 'Batas minimum']
+        );
+
+        $bahan->update(['batas_min_stok' => $r->batas_min_stok]);
+
+        return back()->with('toast', "Batas minimum {$bahan->nama_bahan} disimpan.");
     }
 
     //kelola menu
@@ -104,7 +151,7 @@ class ManagerController extends Controller
             [
                 'items' => 'required|array|min:1',
                 'items.*.bahan_id' => 'required|exists:bahans,id|distinct',
-                'items.*.takaran' => 'required|numeric|gt:0',
+                'items.*.takaran' => 'required|numeric|gt:0|max:99999999',
             ],
             Pesan::WAJIB + [
                 'items.*.bahan_id.distinct' => 'Ada bahan yang dipilih dua kali.',
@@ -128,13 +175,15 @@ class ManagerController extends Controller
         }
 
         // jika semua aman, simpan satu per satu
-        foreach ($r->items as $item) {
-            Resep::create([
-                'menu_id' => $menu->id,
-                'bahan_id' => $item['bahan_id'],
-                'takaran' => $item['takaran'],
-            ]);
-        }
+        DB::transaction(function () use ($r, $menu) {
+            foreach ($r->items as $item) {
+                Resep::create([
+                    'menu_id'  => $menu->id,
+                    'bahan_id' => $item['bahan_id'],
+                    'takaran'  => $item['takaran'],
+                ]);
+            }
+        });
 
         return redirect()->route('manager.resep', ['menu' => $menu->id])
             ->with('toast', 'Resep disimpan dan HPP menu diperbarui.');
@@ -169,7 +218,7 @@ class ManagerController extends Controller
             [
                 'tanggal' => 'required|date|before_or_equal:today',
                 'bahan_id' => 'required|exists:bahans,id',
-                'jumlah' => 'required|numeric|gt:0',
+                'jumlah' => 'required|numeric|gt:0|max:99999999',
             ],
             [
                 'tanggal.required' => 'Tanggal wajib diisi.',
@@ -232,7 +281,7 @@ class ManagerController extends Controller
             ->whereBetween('dipesan_pada', [$dari . ' 00:00:00', $sampai . ' 23:59:59'])
             ->selectRaw('HOUR(dipesan_pada) as jam, COUNT(*) as jumlah')
             ->groupBy('jam')
-            ->pluck('jumlah', 'jam');   
+            ->pluck('jumlah', 'jam');
 
         $jamRamai = collect();
         if ($perJam->isNotEmpty()) {
@@ -246,7 +295,7 @@ class ManagerController extends Controller
         return view('manager.laporan', compact('penjualan', 'menipis', 'menus', 'dari', 'sampai', 'hargaTanggal', 'rata_hpp', 'rata_margin', 'jamRamai', 'puncak'));
     }
 
-    // menyingkronkan harga dari supplier 
+    // menyinkronkan harga dari supplier
     public function sinkronHarga(LayananIntegrasi $layanan)
     {
         $hasil = $layanan->sinkronHarga();

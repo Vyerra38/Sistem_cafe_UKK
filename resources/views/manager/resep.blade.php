@@ -17,11 +17,17 @@
     @if ($menu)
         <p class="mb-2">HPP Menu <strong>{{ $menu->nama_menu }}</strong>: {{ Angka::rp($menu->hpp()) }}
             (harga jual {{ Angka::rp($menu->harga_menu) }})</p>
+        @if ($menu->resep->contains(fn($rc) => (float) $rc->bahan->harga_per_satuan <= 0))
+            <p class="text-sm text-senja-danger mb-2">
+                Ada bahan tanpa harga dari Supplier, jadi HPP belum lengkap.
+            </p>
+        @endif
         <table class="w-full bg-white rounded shadow text-sm border border-senja-peach">
             <thead class="bg-senja-peach text-senja-ink text-left">
                 <tr>
                     <th class="p-2">Bahan</th>
                     <th class="p-2">Takaran</th>
+                    <th class="p-2"></th>
                 </tr>
             </thead>
             <tbody>
@@ -29,6 +35,15 @@
                     <tr>
                         <td class="p-2">{{ $rc->bahan->nama_bahan }}</td>
                         <td class="p-2">{{ Angka::fmt($rc->takaran) }} {{ $rc->bahan->satuan_dasar }}</td>
+                        <td class="p-2 text-right">
+                            <form method="POST" action="{{ route('manager.resep.hapus', $rc) }}"
+                                onsubmit="return confirm('Hapus bahan dari resep?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                    class="bg-senja-danger px-3 py-1.5 text-sm font-medium text-white hover:opacity-80 transition">Hapus</button>
+                            </form>
+                        </td>
                     </tr>
                 @endforeach
             </tbody>
@@ -74,7 +89,8 @@
                     <label class="block text-sm font-medium mb-1">Takaran Per Porsi</label>
                     <input type="text" name="items[__I__][takaran]" class="w-full border rounded px-3 py-2" required>
                 </div>
-                <button type="button" class="hapusBaris underline text-senja-danger pb-2">Hapus</button>
+                <button type="button"
+                    class="hapusBaris bg-senja-danger px-3 py-1.5 text-sm font-medium text-white hover:opacity-80 transition">Hapus</button>
             </div>
         </template>
 

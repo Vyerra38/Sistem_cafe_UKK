@@ -41,21 +41,21 @@
             <td class="p-2">{{ Angka::rp($p->total) }}</td>
             <td class="p-2">
                 <div class="flex gap-3 items-center">
-                    <a class="underline text-senja-red" href="{{ route('kasir.pesanan.struk', $p) }}">Struk</a>
+                    <a class="bg-senja-danger px-3 py-1.5 text-sm font-medium text-white hover:opacity-80 transition" href="{{ route('kasir.pesanan.struk', $p) }}">Struk</a>
 
                     @if ($p->status_pesanan === 'Baru')
                     <form method="POST" action="{{ route('kasir.pesanan.status', $p) }}">
                         @csrf <input type="hidden" name="tujuan" value="Diproses">
-                        <button class="underline text-senja-red">Proses</button>
+                        <button class="bg-senja-danger px-3 py-1.5 text-sm font-medium text-white hover:opacity-80 transition">Proses</button>
                     </form>
                     <form method="POST" action="{{ route('kasir.pesanan.batal', $p) }}"
                         onsubmit="return confirm('Batalkan pesanan ini? Stok bahan akan dikembalikan.')">
-                        @csrf <button class="underline text-senja-danger">Batalkan</button>
+                        @csrf <button class="bg-senja-danger px-3 py-1.5 text-sm font-medium text-white hover:opacity-80 transition">Batalkan</button>
                     </form>
                     @elseif ($p->status_pesanan === 'Diproses')
                     <form method="POST" action="{{ route('kasir.pesanan.status', $p) }}">
                         @csrf <input type="hidden" name="tujuan" value="Selesai">
-                        <button class="underline text-senja-red">Selesai</button>
+                        <button class="bg-senja-danger px-3 py-1.5 text-sm font-medium text-white hover:opacity-80 transition">Selesai</button>
                     </form>
                     @endif
                 </div>

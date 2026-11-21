@@ -24,7 +24,6 @@ Berikut merupakan teknologi yang saya gunakan dalam pengembangan Sistem Informas
 - CSS – Digunakan untuk mengatur tampilan dan tata letak website.
 - JavaScript – Digunakan untuk menambahkan interaksi pada halaman website.
 - Tailwind CSS – Digunakan untuk membantu proses styling dan pengaturan tampilan website.
-- Bootstrap – Digunakan untuk memanfaatkan komponen dan elemen antarmuka website.
 
 ### C. Database
 - MySQL – Digunakan sebagai sistem manajemen basis data untuk menyimpan data aplikasi.
@@ -73,7 +72,7 @@ Langkah di bawah ini saya tulis untuk Windows dengan Laragon (PHP 8.3, MySQL, Co
    ```powershell
    php artisan migrate
    php artisan db:seed
-   php artisan impor:data-awal
+   php artisan import:data-awal
    php artisan db:seed --class=DemoSeeder
    ```
 
@@ -146,8 +145,8 @@ Berikut merupakan lokasi beberapa berkas penting dalam proyek Sistem Informasi K
 - **Pengaturan route website:** `routes/web.php`
 
 ### E. Dokumentasi Perancangan
-- **Entity Relationship Diagram (ERD):** `docs/erd/`
-- **Class Diagram UML:** `docs/uml/`
+- **Entity Relationship Diagram (ERD):** `docs/ERD.png`
+- **Class Diagram UML:** `docs/UML-Classdiagram.png`
 
 ### Perintah Menjalankan Seeder Data Demo
 
@@ -185,6 +184,7 @@ Seeder mengambil data dari file `seed_stok_demo.csv` dan menetapkan jumlah stok 
 
 1. Status Habis dan Menipis dihitung, tidak disimpan (Menu::status, Menu::porsiMaks, Bahan::menipis), sehingga selalu mengikuti stok terkini.
 2. HPP = jumlah (takaran x harga bahan per satuan dasar) (Menu::hpp); margin = harga jual - HPP.
+3. Bahan baru dibuat dengan stok 0 dan harga 0. Harga tidak diinput manual, hanya diisi oleh sinkron dari Supplier. Bahan yang tidak ada di daftar Supplier ditandai 'Belum ada harga dari Supplier'.
 
 ### Impor data awal CSV (ImporDataAwal)
 
@@ -213,22 +213,21 @@ Klaim di bawah ditulis berdasarkan pengujian yang saya jalankan sendiri pada sis
 **Klaim: Ya**
 
 **Langkah pengujian:**
-1. Login menggunakan akun `manager`.
-2. Tambah bahan "Vanili" dengan satuan ml.
-3. Coba tambah bahan " susu uht " dan pastikan sistem menolak karena nama sudah ada.
-4. Tambah menu, kemudian klik Nonaktifkan dan Aktifkan.
-5. Pada halaman Kelola Resep, isi dua bahan pada satu menu.
+1. Login manager.
+2. Kelola Menu: tambah menu baru, klik Nonaktifkan lalu Aktifkan.
+3. Kelola Menu: tambah menu dengan nama “ latte “ dan pastikan ditolak karena sudah ada.
+4. Kelola Resep: pilih menu, isi dua bahan sekaligus, simpan. Hapus satu bahan.
+5. Kelola Bahan: bahan berasal dari impor CSV (20 bahan) dan harga dari Supplier; tidak ada penambahan bahan manual.
 
 ### Butir 2 – Pencatatan Stok Masuk dan Batas Minimum Stok
 
 **Klaim: Ya**
 
 **Langkah pengujian:**
-1. Buka halaman Batas Minimum Stok.
-2. Isi batas minimum Susu UHT dengan 500.
-3. Periksa label Menipis pada halaman Kelola Bahan dan Laporan.
-4. Catat pembelian Susu UHT sebanyak 1000.
-5. Pastikan stok menjadi 1300 dan label Menipis menghilang.
+1. Kelola Bahan: isi batas minimum Susu UHT dengan 500 lalu Simpan.
+2. Periksa label Menipis di Kelola Bahan dan tab Bahan Menipis di Laporan.
+3. Catat Pembelian: Susu UHT 1000.
+4. Stok menjadi 1300 dan label Menipis hilang.
 
 ### Butir 3 – Pemesanan Beberapa Menu dan Pengurangan Stok
 
@@ -258,7 +257,7 @@ Klaim di bawah ditulis berdasarkan pengujian yang saya jalankan sendiri pada sis
 **Langkah pengujian:**
 1. Siapkan kondisi stok Susu UHT tersisa 30 ml.
 2. Periksa daftar menu.
-3. Pastikan Latte, Cappuccino, dan Cokelat Panas otomatis berstatus Habis.
+3. Pastikan semua menu yang memakai Susu UHT otomatis berstatus Habis (Latte, Cappuccino, Flat White, Kopi Susu Gula Aren, Mocha, Matcha Latte, Cokelat Panas).”
 
 ### Butir 6 – Pengelolaan Status dan Pembatalan Pesanan
 
@@ -380,7 +379,7 @@ Klaim di bawah ditulis berdasarkan pengujian yang saya jalankan sendiri pada sis
 
 ### 1. Aplikasi Android dan REST API
 
-APK Android dan REST API tidak dikerjakan. Akibatnya, butir 12, 13, dan 14 tidak terpenuhi, serta folder `/apk` masih kosong.
+APK Android dan REST API tidak dikerjakan karena waktu terbatas. Akibatnya, butir 12, 13, dan 14 tidak terpenuhi.
 
 Aturan layanan pesanan untuk pelanggan, yaitu satu pesanan berstatus Baru pada satu waktu dan nomor meja wajib berada pada rentang 1 sampai 10, sudah tersedia di `PesananService`. Namun, aturan tersebut belum dapat digunakan melalui antarmuka pelanggan karena aplikasi Android belum dibuat.
 
@@ -411,7 +410,6 @@ Pengujian otomatis hanya mencakup contoh dasar. Sebagian besar pengujian sistem 
 ## 9. Belum selesai / keterbatasan
 
 - **APK Android dan REST API tidak dikerjakan.** Akibatnya butir 12, 13, dan 14 tidak terpenuhi, dan folder `/apk` kosong. Aturan layanan pesanan untuk pelanggan (satu pesanan Baru pada satu waktu, nomor meja 1 sampai 10) sudah ada di `PesananService`, tetapi belum bisa dipakai karena tidak ada antarmuka pelanggan dan waktu yang mepet.
-- Akun pelanggan hanya ada di database (dibuat seeder), dan reset password oleh Kasir sudah ada, tetapi sisi pelanggan (login dan wajib ganti password) belum ada.
 - **Pembatalan pesanan** mengembalikan stok memakai resep **saat pembatalan**. Kalau Manajer mengubah resep di antara pesanan dibuat dan dibatalkan, jumlah yang dikembalikan bisa berbeda dari yang dulu dipotong. Perbaikan yang lebih tepat adalah menyimpan pemakaian bahan per pesanan.
 - **Sinkron harga Supplier** berjalan lewat tombol, bukan otomatis di latar belakang.
 
