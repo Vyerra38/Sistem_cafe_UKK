@@ -35,9 +35,15 @@ Berikut merupakan teknologi yang saya gunakan dalam pengembangan Sistem Informas
 - Composer – Digunakan untuk mengelola dependensi PHP.
 - Node.js dan NPM – Digunakan untuk mengelola dependensi frontend dan menjalankan proses build asset.
 
+### E. Aplikasi Android (Pelanggan)
+Ionic 8 + React + TypeScript – Digunakan untuk membangun tampilan aplikasi pelanggan.
+Capacitor – Membungkus aplikasi menjadi APK Android. APK memuat tampilannya sendiri dan mengambil data dari server lewat REST API (bukan WebView yang membuka halaman server).
+@capacitor/preferences – Menyimpan token login dan alamat server di HP.
+Laravel Sanctum – Token untuk REST API pelanggan; hak akses tetap diperiksa di server.
+
 ### Alasan Pemilihan Teknologi
 
-Teknologi tersebut saya pilih karena mendukung pengembangan aplikasi berbasis web dan freamwork nya sedang saya pelajari sampai saat ini, memudahkan pengelolaan database, serta membantu proses pengembangan sistem secara terstruktur dan efisien.
+Teknologi tersebut saya pilih karena mendukung pengembangan aplikasi berbasis web dan freamwork nya sedang saya pelajari sampai saat ini, memudahkan pengelolaan database, serta membantu proses pengembangan sistem secara terstruktur dan efisien. Ionic dan Capacitor saya pilih karena satu basis kode web (TypeScript) dapat dibungkus menjadi APK Android.Saya belum pernah memakai keduanya sebelumnya, sehingga bagian ini saya kerjakan dengan bimbingan Claude. 
 
 ## 3. Cara menjalankan server
 
@@ -88,9 +94,49 @@ Langkah di bawah ini saya tulis untuk Windows dengan Laragon (PHP 8.3, MySQL, Co
 
 Mengembalikan data ke keadaan awal (contohnya saat sebelum demo atau testing): jalankan lagi empat perintah pada langkah 5, dengan `php artisan migrate:fresh` menggantikan `php artisan migrate`. Perintah itu menghapus seluruh tabel dan isinya.
 
+7. Agar HP dapat menjangkau server, jalankan server dengan alamat yang bisa diakses jaringan (bukan hanya 127.0.0.1):
+
+   ```powershell
+   php artisan serve --host=0.0.0.0 --port=8000
+   ```
+
+   Di Windows, izinkan port 8000 pada firewall (PowerShell sebagai Administrator):
+
+   ```powershell
+   netsh advfirewall firewall add rule name="Dev PHP 8000" dir=in action=allow protocol=TCP localport=8000 profile=any
+   ```
+
+   Cari IP laptop dengan `ipconfig` (IPv4 Address pada adapter Wi-Fi). Cek dari browser HP: `http://IP-LAPTOP:8000/up` harus menampilkan "Application up". HP dan laptop harus berada di jaringan yang sama.
+
+
 ## 4. Cara memasang APK
 
-APK tidak tersedia karena tidak saya kerjakan karena waktu yang mepet.
+File APK ada di `apk/kedai-senja.apk` (APK debug, dapat dipasang di Android 8.0 / API 26 atau lebih baru).
+
+**Memasang**
+1. Salin `apk/kedai-senja.apk` ke HP (kabel USB, WhatsApp, atau Google Drive).
+2. Buka file tersebut di HP. Jika diminta, aktifkan izin "Instal aplikasi tidak dikenal" untuk aplikasi yang dipakai membukanya.
+3. Jika muncul peringatan Play Protect, pilih "Instal saja".
+4. Buka aplikasi "Kedai Kopi Senja".
+
+**Mengatur alamat server**
+1. Pastikan server berjalan seperti pada bagian 3 langkah 7.
+2. Di layar Masuk, ketuk **Atur alamat server**, lalu isi `http://IP-LAPTOP:8000` (tanpa garis miring di akhir). Contoh: `http://192.168.137.1:8000`.
+3. Alamat tersimpan di HP, jadi tidak perlu membangun ulang APK saat IP berubah. Cukup ubah lewat menu yang sama.
+4. Jangan memakai `localhost` (di HP artinya HP itu sendiri). Matikan data seluler agar HP memakai jaringan yang sama dengan laptop.
+
+**Membangun ulang APK (opsional)**
+
+```powershell
+cd mobile
+npm install
+npm run build
+npx cap sync
+cd android
+.\gradlew assembleDebug
+```
+
+Hasilnya ada di `mobile/android/app/build/outputs/apk/debug/app-debug.apk`. Perlu Android Studio (JDK bawaannya) dan SDK Android.
 
 ## 5. Akun Uji
 
@@ -116,7 +162,8 @@ Berikut merupakan akun yang dapat digunakan untuk melakukan pengujian pada Siste
 
 **Catatan:**
 - Akun pelanggan sudah dibuat oleh seeder, tetapi pelanggan hanya memakai APK, sehingga **login pelanggan di web ditolak** dan akun itu belum bisa dipakai. Password ini hanya untuk uji.
-- Di website hanya bisa login sebagai Manager dan Kasir
+- Pelanggan juga dapat mendaftar sendiri lewat layar Registrasi di APK.
+- Di website hanya bisa login sebagai Manajer dan Kasir.
 
 ## 6. Letak Berkas
 
@@ -156,6 +203,14 @@ Jalankan perintah berikut melalui terminal pada folder proyek:
 php artisan db:seed --class=DemoSeeder
 ```
 
+### F. REST API dan Aplikasi Android
+- **Route REST API:** `routes/api.php`
+- **Controller API pelanggan:** `app/Http/Controllers/Api/PelangganApiController.php`
+- **Middleware wajib ganti password:** `app/Http/Middleware/WajibGanti.php` (alias `wajib.ganti` di `bootstrap/app.php`)
+- **Kode aplikasi Android (Ionic):** `mobile/` (kode utama di `mobile/src/App.tsx` dan `mobile/src/api.ts`)
+- **File APK:** `apk/kedai-senja.apk`
+
+
 ### Persiapan Data Pengujian
 
 Seeder data demo digunakan untuk menyiapkan stok bahan sebelum melakukan pengujian sistem.
@@ -177,7 +232,7 @@ Seeder mengambil data dari file `seed_stok_demo.csv` dan menetapkan jumlah stok 
 2. Biaya: service 5% dari subtotal, pajak 10% dari (subtotal + service). Contoh: subtotal 56.000, service 2.800, pajak 5.880, total 64.680.
 3. Harga struk tidak berubah: nama dan harga menu disalin ke detail_pesanans saat pesanan dibuat. Subtotal, service, pajak, dan total disimpan di pesanans. Struk dan laporan membaca salinan itu, bukan tabel menus.
 4. Status pesanan: Baru, Diproses, Selesai, dan Dibatalkan. Urutan didefinisikan di PesananService::URUTAN, sehingga loncat status tidak dapat dilakukan. Pembatalan hanya saat Baru, hanya lewat route Kasir, dan mengembalikan stok sebesar takaran resep dikali jumlah.
-5. Nomor meja hanya untuk pesanan dari APK. Pesanan Kasir dikirim tanpa meja (KasirController::simpanPesanan). Layanan menolak pesanan pelanggan tanpa meja, dan database membatasi meja 1 sampai 10. Aturan ini sudah ada di service tetapi belum dapat dipakai karena APK belum ada.
+5. Nomor meja hanya untuk pesanan dari APK. Pesanan Kasir dikirim tanpa meja (KasirController::simpanPesanan). Layanan menolak pesanan pelanggan tanpa meja, dan database membatasi meja 1 sampai 10. Aturan ini dipakai juga oleh REST API pelanggan, sehingga pesanan dari APK dan dari Kasir memakai logika yang sama (PesananService::buat).
 6. Menu nonaktif tidak bisa dipesan, tetapi pesanan yang sudah dibuat tetap bisa diproses.
 
 ### Bahan, resep, dan pembelian
@@ -203,6 +258,19 @@ Seeder mengambil data dari file `seed_stok_demo.csv` dan menetapkan jumlah stok 
 ### Hak akses: route dikelompokkan per peran (role:manager, role:kasir) dan diperiksa di server oleh CekRole, sehingga peran yang salah mendapat 403 walau URL diketik langsung.
 
 ### Laporan jam ramai berada di halaman Laporan dengan filter tanggal yang sama. Pesanan Dibatalkan tidak dihitung. Jam diambil dari waktu pesanan dibuat dengan zona waktu Asia/Jakarta.
+
+### Akun pelanggan, REST API, dan APK (butir 12 sampai 14)
+
+1. Format nomor HP: spasi dan tanda "-" dibuang lebih dulu, lalu nomor hanya boleh berisi angka 0 sampai 9 (tanda "+" tidak diterima, gunakan 08xx atau 62xx), panjang 10 sampai 15 digit, dan tidak boleh sama dengan akun lain. Password minimal 8 karakter. Kolom nama saat registrasi bersifat opsional.
+2. Login memakai token Laravel Sanctum. Token tidak kedaluwarsa otomatis; token dicabut saat pelanggan logout atau saat Kasir mereset password pelanggan.
+3. Reset password oleh Kasir menghasilkan password sementara dan menandai `wajib_ganti_password`. Kewajiban ini dipaksa di server lewat middleware `wajib.ganti`: selama belum diganti, semua endpoint selain ganti password dan logout menjawab 403. APK langsung membuka layar Ganti Password.
+4. Pelanggan hanya dapat melihat pesanan miliknya. Pesanan orang lain dijawab 404. Tidak ada endpoint pembatalan untuk pelanggan.
+5. Menu untuk pelanggan tidak memuat resep, HPP, maupun margin.
+6. Layar pembayaran di APK menampilkan **perkiraan** total. Angka resmi (subtotal, service, pajak, total) dihitung server saat pesanan dibuat dan tampil di struk.
+7. Semua nomor meja 1 sampai 10 dapat dipilih. Saya tidak membuat aturan "meja sedang digunakan" karena tidak ada di dokumen kebutuhan.
+8. Status pesanan di APK diperbarui otomatis tiap 10 detik (polling).
+9. Alamat server dan API key Supplier tidak ditulis di kode: alamat server APK diisi dari layar Masuk, alamat dan API key Supplier ada di `.env`.
+
 
 ## 8. Lembar Self-Check
 
@@ -334,24 +402,37 @@ Klaim di bawah ditulis berdasarkan pengujian yang saya jalankan sendiri pada sis
 
 ### Butir 12 – Akun Pelanggan (APK)
 
-**Klaim: Tidak**
+**Klaim: Ya**
 
 **Langkah pengujian:**
-- Fitur tidak dikerjakan.
+1. Di APK, buka Registrasi. Coba nomor berisi huruf, nomor kurang dari 10 digit, password kurang dari 8 karakter, dan nomor yang sudah terdaftar. Semuanya ditolak.
+2. Daftar dengan data yang benar. Aplikasi langsung membuka Daftar Menu.
+3. Tab Akun → Logout, lalu login dengan nomor HP dan password.
+4. Tab Akun → Ganti Password. Password lama yang salah ditolak, yang benar berhasil.
+5. Di web Kasir, reset password pelanggan tersebut. Login di APK dengan password sementara: aplikasi langsung membuka layar Ganti Password dan menu belum bisa dipakai sampai password diganti.
 
 ### Butir 13 – Pemesanan Pelanggan melalui APK
 
-**Klaim: Tidak**
+**Klaim: Ya**
 
 **Langkah pengujian:**
-- Fitur tidak dikerjakan.
+1. Login di APK, pilih Latte dan Cappuccino, lanjut Pilih Meja (1–10), pilih Tunai/QRIS, lalu Buat Pesanan.
+2. Struk muncul dengan subtotal Rp56.000, service Rp2.800, pajak Rp5.880, total Rp64.680. Di web Manajer, stok bahan berkurang sesuai resep.
+3. Buat pesanan lagi selagi pesanan pertama masih Baru. Ditolak.
+4. Menu tanpa resep, nonaktif, atau Habis tidak dapat ditambahkan (tombol menampilkan statusnya).
+5. Saat stok Susu UHT 300 ml, pesan Latte + Cokelat Panas. Ditolak dengan pesan bahan yang kurang.
+6. Nomor meja di luar 1–10 ditolak server (diuji lewat permintaan API langsung).
 
 ### Butir 14 – Pelacakan Pesanan dan Struk Pelanggan (APK)
 
-**Klaim: Tidak**
+**Klaim: Ya**
 
 **Langkah pengujian:**
-- Fitur tidak dikerjakan.
+1. Buka tab Pesanan: tampil status dan daftar item pesanan milik sendiri.
+2. Di web Kasir, ubah status pesanan (Baru → Diproses → Selesai). Di APK status ikut berubah dalam sekitar 10 detik.
+3. Ketuk Lihat Struk: tampil rincian item, subtotal, service 5%, pajak 10%, dan total.
+4. Login sebagai pelanggan lain lalu panggil `GET /api/pesanan/{id}` milik pelanggan pertama dengan Postman/curl. Dijawab 404.
+5. Tidak ada tombol pembatalan di APK.
 
 ### Fitur Opsional
 
@@ -377,35 +458,12 @@ Klaim di bawah ditulis berdasarkan pengujian yang saya jalankan sendiri pada sis
 
 ## 9. Belum Selesai / Keterbatasan
 
-### 1. Aplikasi Android dan REST API
+### 1. Pembatalan Pesanan
+mengembalikan stok memakai resep yang berlaku saat pembatalan. Jika Manajer mengubah resep di antara pesanan dibuat dan dibatalkan, jumlah yang dikembalikan bisa berbeda dari yang dipotong. Perbaikan yang lebih tepat adalah menyimpan pemakaian bahan per pesanan.
 
-APK Android dan REST API tidak dikerjakan karena waktu terbatas. Akibatnya, butir 12, 13, dan 14 tidak terpenuhi.
+### Fitur opsional yang tidak dikerjakan: O1, O2, O3, dan O5.
 
-Aturan layanan pesanan untuk pelanggan, yaitu satu pesanan berstatus Baru pada satu waktu dan nomor meja wajib berada pada rentang 1 sampai 10, sudah tersedia di `PesananService`. Namun, aturan tersebut belum dapat digunakan melalui antarmuka pelanggan karena aplikasi Android belum dibuat.
 
-### 2. Akun Pelanggan
-
-Akun pelanggan sudah tersedia di database melalui seeder. Fitur reset password oleh Kasir juga sudah tersedia. Namun, sisi pelanggan yang mencakup login dan kewajiban mengganti password belum dibuat.
-
-### 3. Pembatalan Pesanan
-
-Pembatalan pesanan mengembalikan stok menggunakan resep yang berlaku saat pembatalan dilakukan.
-
-Apabila Manajer mengubah resep di antara waktu pesanan dibuat dan dibatalkan, jumlah stok yang dikembalikan berpotensi berbeda dari jumlah stok yang sebelumnya dikurangi.
-
-Perbaikan yang lebih tepat adalah menyimpan rincian pemakaian bahan pada setiap pesanan agar jumlah stok yang dikembalikan tetap sesuai dengan jumlah stok yang digunakan saat pesanan dibuat.
-
-### 4. Sinkronisasi Harga Supplier
-
-Pembaruan harga dari Supplier masih dilakukan melalui tombol secara manual dan belum berjalan otomatis di latar belakang.
-
-### 5. Tampilan Website
-
-Tampilan website dirancang untuk penggunaan desktop. Tampilan khusus untuk layar HP belum dibuat.
-
-### 6. Pengujian Sistem
-
-Pengujian otomatis hanya mencakup contoh dasar. Sebagian besar pengujian sistem dilakukan secara manual.
 
 ## 9. Belum selesai / keterbatasan
 
@@ -423,5 +481,7 @@ Pengujian otomatis hanya mencakup contoh dasar. Sebagian besar pengujian sistem 
 **Untuk bagian apa dan apa yang saya kerjakan**
 
 - **Mulai dari saya sendiri:** migrasi dan seeder awal saya tulis sendiri lebih dulu. Ketika data CSV dari klien tersedia, saya memperbaiki migrasi dan seeder itu agar sesuai (satuan dasar, kolom kode, dan aturan data).
-- **Dengan bimbingan Claude:** selanjutnya pembuatan web mengikuti langkah-langkah yang diberikan Claude secara bertahap. Claude dipakai untuk menganalisis kode yang sudah saya tulis dan menemukan bug, menyarankan rancangan serta menyusun daftar pengujian. Langkah-langkah yang diberikan saya jalankan, saya uji, dan saya perbaiki ketika ada kesalahan.
+- **Dengan bimbingan Claude:** Claude dipakai untuk menganalisis kode yang sudah saya tulis dan menemukan bug, menyarankan rancangan serta menyusun daftar pengujian. Langkah-langkah yang diberikan saya jalankan, saya uji, dan saya perbaiki ketika ada kesalahan.
 - File `AGENTS.md` dan `CLAUDE.md` di akar repositori adalah berkas pedoman bawaan alat Laravel, bukan kode aplikasi.
+
+- **Aplikasi Android dan REST API:** saya belum pernah memakai Ionic dan Capacitor. Claude membantu menjelaskan langkah pemasangan (Node, Android Studio, Capacitor), serta membantu mencari penyebab masalah koneksi (firewall dan pengaturan HTTP di Android).
