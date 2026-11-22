@@ -25,7 +25,7 @@
                 $navManager = [
                     ['manager.menu',      'manager.menu*',      'Kelola Menu'],
                     ['manager.resep',     'manager.resep*',     'Kelola Resep'],
-                    ['manager.bahan',     'manager.bahan*',     'Kelola Bahan'],
+                    ['manager.bahan',     'manager.bahan*',     'Kelola Bahan'], 
                     ['manager.pembelian', 'manager.pembelian*', 'Catat Pembelian'],
                     ['manager.laporan',   'manager.laporan*',   'Laporan'],
                 ];
