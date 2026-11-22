@@ -1,0 +1,289 @@
+/*  Palet Warna  */
+:root {
+  --color-senja-maroon: #873F46;
+  --color-senja-red: #B85D64;
+  --color-senja-red-dark: #963F49;
+  --color-senja-cream: #F5EAE3;
+  --color-senja-peach: #E8B9B6;
+  --color-senja-caramel: #D98D91;
+  --color-senja-panel: #F0DFDA;
+  --color-senja-border: #E2D0CC;
+  --color-senja-burgundy: #71343D;
+  --color-senja-charcoal: #343033;
+  --color-senja-ink: #343033;
+  --color-senja-muted: #81777A;
+  --color-senja-danger: #AD4944;
+  --color-senja-warning: #A87924;
+  --color-senja-info: #75627F;
+  --color-senja-success: #527653;
+  --color-senja-danger-bg: #F8E3E0;
+  --color-senja-warning-bg: #FFF0D4;
+  --color-senja-info-bg: #EAE6EC;
+  --color-senja-success-bg: #E6EDE3;
+
+  /* Warna Dasar */
+  --ion-background-color: #F5EAE3;
+  --ion-background-color-rgb: 245, 234, 227;
+  --ion-text-color: #343033;
+  --ion-text-color-rgb: 52, 48, 51;
+
+  --ion-color-primary: #B85D64;
+  --ion-color-primary-rgb: 184, 93, 100;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #963F49;
+  --ion-color-primary-tint: #BF6E74;
+
+  --ion-color-danger: #AD4944;
+  --ion-color-danger-rgb: 173, 73, 68;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #983f3c;
+  --ion-color-danger-tint: #b55a55;
+
+  --ion-color-success: #527653;
+  --ion-color-success-rgb: 82, 118, 83;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #486849;
+  --ion-color-success-tint: #63825f;
+}
+
+/*  Header  */
+.bar-senja {
+  --background: var(--color-senja-maroon);
+  --color: #ffffff;
+  --min-height: 52px;
+}
+.bar-senja ion-title {
+  font-size: 1rem;
+  font-weight: 600;
+  padding-inline: 16px;
+}
+
+/*  Isian  */
+.isian {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 46px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  font-size: 1rem;
+  color: var(--color-senja-ink);
+  background: #fff;
+  border: 1px solid var(--color-senja-border);
+  border-radius: 4px;
+}
+.isian:focus-visible {
+  outline: 2px solid var(--color-senja-red);
+  outline-offset: 1px;
+}
+.hint {
+  margin: -4px 0 10px;
+  font-size: 0.8rem;
+  color: var(--color-senja-muted);
+}
+
+/* ===== Tombol ===== */
+.btn {
+  min-height: 46px;
+  padding: 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--color-senja-red);
+  cursor: pointer;
+}
+.btn:focus-visible {
+  outline: 2px solid var(--color-senja-burgundy);
+  outline-offset: 2px;
+}
+.btn-isi { background: var(--color-senja-red); color: #fff; }
+.btn-isi:active { background: var(--color-senja-red-dark); }
+.btn-garis { background: #fff; color: var(--color-senja-red-dark); }
+.btn-habis {
+  background: var(--color-senja-peach);
+  color: var(--color-senja-burgundy);
+  border-color: var(--color-senja-peach);
+  opacity: 0.8;
+}
+.btn[disabled] { opacity: 0.55; cursor: not-allowed; }
+.btn-penuh { display: block; width: 100%; margin-bottom: 10px; }
+.btn-teks {
+  background: none;
+  border: none;
+  color: var(--color-senja-red-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  padding: 8px 0;
+}
+
+/*  Banner  */
+.banner {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+  border-radius: 4px;
+  border: 1px solid;
+}
+.banner-danger { background: var(--color-senja-danger-bg); color: var(--color-senja-danger); border-color: var(--color-senja-danger); }
+.banner-success { background: var(--color-senja-success-bg); color: var(--color-senja-success); border-color: var(--color-senja-success); }
+.banner-info { background: var(--color-senja-info-bg); color: var(--color-senja-info); border-color: var(--color-senja-info); }
+
+/*  Menu  */
+.grid-menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.kartu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  background: var(--color-senja-panel);
+  border: 1px solid var(--color-senja-border);
+  border-radius: 4px;
+}
+.gambar {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--color-senja-burgundy);
+  background: var(--color-senja-peach);
+  border-radius: 3px;
+}
+.kartu .nama { font-size: 0.95rem; }
+.kartu .harga { font-size: 0.9rem; margin-bottom: 4px; }
+.kartu .btn { width: 100%; }
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  background: #fff;
+  border: 1px solid var(--color-senja-red);
+  border-radius: 4px;
+}
+.stepper button {
+  width: 46px;
+  height: 44px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-senja-red-dark);
+  background: none;
+  border: none;
+}
+.stepper span { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/*  Meja  */
+.grid-meja {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.meja {
+  min-height: 52px;
+  font-size: 1rem;
+  color: var(--color-senja-ink);
+  background: #fff;
+  border: 1px solid var(--color-senja-border);
+  border-radius: 4px;
+}
+.meja.aktif {
+  color: #fff;
+  font-weight: 700;
+  background: var(--color-senja-red);
+  border-color: var(--color-senja-red);
+}
+
+/*  Tabel & rincian  */
+.tabel { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.tabel th { text-align: left; padding: 6px; background: var(--color-senja-peach); }
+.tabel td { padding: 6px; border-bottom: 1px solid var(--color-senja-border); }
+.tabel td:last-child, .tabel th:last-child { text-align: right; }
+.panel {
+  padding: 10px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid var(--color-senja-border);
+  border-radius: 4px;
+}
+.baris {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-variant-numeric: tabular-nums;
+}
+.baris-total {
+  margin-top: 4px;
+  padding-top: 8px;
+  font-weight: 700;
+  border-top: 1px solid var(--color-senja-border);
+}
+
+/*  Status  */
+.judul-kartu { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.chip {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-senja-muted);
+  background: #fff;
+  border: 1px solid var(--color-senja-border);
+  border-radius: 999px;
+}
+.chip-aktif-Baru { color: #fff; background: var(--color-senja-info); border-color: var(--color-senja-info); }
+.chip-aktif-Diproses { color: #fff; background: var(--color-senja-warning); border-color: var(--color-senja-warning); }
+.chip-aktif-Selesai { color: #fff; background: var(--color-senja-success); border-color: var(--color-senja-success); }
+.chip-aktif-Dibatalkan { color: #fff; background: var(--color-senja-muted); border-color: var(--color-senja-muted); }
+.langkah-status { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
+
+/*  Struk  */
+.struk-kertas {
+  padding: 14px;
+  background: #fff;
+  border: 1px solid var(--color-senja-border);
+  border-radius: 4px;
+}
+.struk-kertas h2 { margin: 0 0 4px; text-align: center; font-size: 1.1rem; }
+.struk-meta { margin: 0 0 10px; text-align: center; font-size: 0.85rem; }
+
+/*  Auth  */
+.logo-auth {
+  display: grid;
+  place-items: center;
+  height: 84px;
+  margin-bottom: 16px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-senja-burgundy);
+  background: #fff;
+  border: 1px solid var(--color-senja-border);
+  border-radius: 4px;
+}
+
+/*  Tab bawah & aksi */
+.aksi {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--color-senja-cream);
+  border-top: 1px solid var(--color-senja-border);
+}
+.aksi .btn { flex: 1; }
+.tabbar { display: flex; background: #fff; border-top: 1px solid var(--color-senja-border); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.tabbar button {
+  flex: 1;
+  min-height: 50px;
+  font-size: 0.9rem;
+  color: var(--color-senja-ink);
+  background: #fff;
+  border: none;
+}
+.tabbar button.aktif { font-weight: 700; background: var(--color-senja-peach); }
+.tabbar button:focus-visible { outline: 2px solid var(--color-senja-red); outline-offset: -2px; }
