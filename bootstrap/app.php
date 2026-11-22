@@ -13,7 +13,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['role' => \App\Http\Middleware\CekRole::class]);
+        $middleware->alias(['role' => \App\Http\Middleware\CekRole::class, 'wajib.ganti' => \App\Http\Middleware\WajibGanti::class,]);
 
         //melindungi role dan di arah kan ke login
         $middleware->redirectGuestsTo(fn(Request $request)=>route('login'));
