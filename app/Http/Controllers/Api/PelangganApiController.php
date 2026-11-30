@@ -11,6 +11,8 @@ use App\Services\PesananService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
+use App\Exceptions\StokKurangException;
+
 
 class PelangganApiController extends Controller
 {
@@ -108,7 +110,7 @@ class PelangganApiController extends Controller
     {
         $menus = Menu::with('resep.bahan')->orderBy('kategori_menu')->orderBy('nama_menu')->get();
 
-        return response()->json($menus->map(fn ($m) => [
+        return response()->json($menus->map(fn($m) => [
             'id' => $m->id,
             'nama' => $m->nama_menu,
             'kategori' => $m->kategori_menu,
@@ -125,7 +127,7 @@ class PelangganApiController extends Controller
             'metode_pembayaran' => ['required', Rule::in(['Tunai', 'QRIS'])],
             'items' => 'required|array|min:1',
             'items.*.menu_id' => 'required|integer',
-            'items.*.jumlah' => 'required|integer|min:1|max:99',
+            'items.*.jumlah' => 'required|integer|min:1',
         ], [
             'nomor_meja.between' => 'Nomor meja harus antara 1 sampai 10.',
             'nomor_meja.required' => 'Nomor meja wajib dipilih.',
@@ -139,6 +141,8 @@ class PelangganApiController extends Controller
                 null,
                 $r->user()
             );
+        } catch (StokKurangException $e) {
+            return response()->json(['message' => 'Stok habis', 'kode' => 'stok_habis'], 422);
         } catch (PesananException $e) {
             return response()->json(['message' => $e->getMessage()], 422);
         }
@@ -153,13 +157,13 @@ class PelangganApiController extends Controller
             ->where('pelanggan_id', $r->user()->id)
             ->latest('id')->limit(50)->get();
 
-        return response()->json($daftar->map(fn ($p) => [
+        return response()->json($daftar->map(fn($p) => [
             'id' => $p->id,
             'nomor_meja' => $p->nomor_meja,
             'status' => $p->status_pesanan,
             'total' => (float) $p->total,
             'dipesan_pada' => $p->dipesan_pada?->format('Y-m-d H:i:s'),
-            'items' => $p->items->map(fn ($i) => [
+            'items' => $p->items->map(fn($i) => [
                 'nama' => $i->nama,
                 'jumlah' => (int) $i->jumlah,
                 'total' => (float) $i->harga * (int) $i->jumlah,
@@ -184,7 +188,7 @@ class PelangganApiController extends Controller
             'status' => $p->status_pesanan,
             'metode_pembayaran' => $p->metode_pembayaran,
             'dipesan_pada' => $p->dipesan_pada?->format('Y-m-d H:i:s'),
-            'items' => $p->items->map(fn ($i) => [
+            'items' => $p->items->map(fn($i) => [
                 'nama' => $i->nama,
                 'harga' => (float) $i->harga,
                 'jumlah' => (int) $i->jumlah,

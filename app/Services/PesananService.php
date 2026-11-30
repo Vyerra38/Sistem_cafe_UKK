@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\PesananException;
+use App\Exceptions\StokKurangException;
 use App\Models\Bahan;
 use App\Models\DetailPesanan;
 use App\Models\Menu;
@@ -20,6 +21,7 @@ class PesananService
 
     public function buat(array $items, ?int $nomorMeja, string $metode, ?User $kasir = null, ?User $pelanggan = null): Pesanan
     {
+        //memeriksa nomor meja 
         if ($pelanggan && $nomorMeja === null) {
             throw new PesananException('Nomor meja wajib dipilih.');
         }
@@ -90,7 +92,7 @@ class PesananService
                 }
             }
             if ($kurang) {
-                throw new PesananException('Stok tidak cukup: ' . implode('; ', $kurang) . '.');
+                throw new StokKurangException('Stok tidak cukup: ' . implode('; ', $kurang) . '.');
             }
 
             foreach ($butuh as $bahanId => $perlu) {

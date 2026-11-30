@@ -36,7 +36,7 @@ Berikut merupakan teknologi yang saya gunakan dalam pengembangan Sistem Informas
 - Node.js dan NPM – Digunakan untuk mengelola dependensi frontend dan menjalankan proses build asset.
 
 ### E. Aplikasi Android (Pelanggan)
-Ionic 8 + React + TypeScript – Digunakan untuk membangun tampilan aplikasi pelanggan.
+Ionic 9 + React + TypeScript – Digunakan untuk membangun tampilan aplikasi pelanggan.
 Capacitor – Membungkus aplikasi menjadi APK Android. APK memuat tampilannya sendiri dan mengambil data dari server lewat REST API (bukan WebView yang membuka halaman server).
 @capacitor/preferences – Menyimpan token login dan alamat server di HP.
 Laravel Sanctum – Token untuk REST API pelanggan; hak akses tetap diperiksa di server.

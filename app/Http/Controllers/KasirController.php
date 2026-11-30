@@ -54,14 +54,13 @@ class KasirController extends Controller
             [
                 'metode_pembayaran' => ['required', Rule::in(['Tunai','QRIS'])],
                 'jumlah' => 'nullable|array',
-                'jumlah.*' => 'nullable|integer|min:0|max:99',
+                'jumlah.*' => 'nullable|integer|min:0',
             ],
             [
                 'metode_pembayaran.required' =>'Metode pembayaran wajib dipilih.',
                 'metode_pembayaran.in' => 'Metode pembayaran harus Tunai atau QRIS',
                 'jumlah.*.integer' => 'Jumlah harus berupa angka bulat.',
                 'jumlah.*.min' => 'Jumlah tidak boleh negatif.',
-                'jumlah.*.max' => 'Jumlah maksimal 99 per menu.',
             ]
         );
 

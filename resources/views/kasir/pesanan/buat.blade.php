@@ -24,7 +24,7 @@
                         <td class="p-2">{{ Angka::rp($m->harga_menu) }}</td>
                         <td class="p-2">{{ $m->status() }}</td>
                         <td class="p-2">
-                            <input type="number" name="jumlah[{{ $m->id }}]" min="0" max="99"
+                            <input type="number" name="jumlah[{{ $m->id }}]" min="0"
                                 value="{{ old('jumlah.' . $m->id, 0) }}" @disabled(!$bisa)
                                 class="w-20 border border-senja-peach rounded px-2 py-1 bg-white">
                         </td>

@@ -178,6 +178,20 @@
   border: none;
 }
 .stepper span { font-weight: 700; font-variant-numeric: tabular-nums; }
+.stepper input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--color-senja-ink);
+  background: transparent;
+  border: none;
+}
+.stepper input:focus-visible { outline: 2px solid var(--color-senja-red); outline-offset: -2px; }
 
 /*  Meja  */
 .grid-meja {
@@ -287,3 +301,12 @@
 }
 .tabbar button.aktif { font-weight: 700; background: var(--color-senja-peach); }
 .tabbar button:focus-visible { outline: 2px solid var(--color-senja-red); outline-offset: -2px; }
+
+.di-keranjang {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.8rem;
+}
+.di-keranjang .btn-teks { padding: 4px 0; font-size: 0.8rem; }

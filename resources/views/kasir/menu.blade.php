@@ -13,7 +13,15 @@
     <form method="POST" action="{{ route('kasir.pesanan.simpan') }}" class="space-y-4">
         @csrf
 
-        <table class="w-full bg-white rounded shadow text-sm border border-senja-peach">
+        <div class="mb-4">
+            <input type="search" id="cari-menu" placeholder="Cari nama menu..." autocomplete="off" aria-label="Cari nama menu"
+                style="max-width: 24rem" class="w-full border border-senja-peach rounded px-3 py-2 text-sm">
+            <p id="cari-kosong" hidden class="text-sm text-senja-danger" style="margin-top: .5rem">
+                Menu tidak ditemukan.
+            </p>
+        </div>
+
+        <table id="tabel-menu" class="w-full bg-white rounded shadow text-sm border border-senja-peach">
             <thead class="bg-senja-peach text-left">
                 <tr>
                     <th class="p-2">Menu</th>
@@ -29,8 +37,7 @@
                         $bisa = $m->bisaDipesan();
                         $habis = $m->status() === 'Habis';
                     @endphp
-                    <tr class="{{ $habis ? 'bg-gray-100 text-gray-400' : '' }}">
-                    <tr>
+                    <tr data-nama="{{ $m->nama_menu }}" class="{{ $habis ? 'bg-gray-100 text-gray-400' : '' }}">
                         <td class="p-2">{{ $m->nama_menu }}</td>
                         <td class="p-2">{{ $m->kategori_menu }}</td>
                         <td class="p-2">{{ Angka::rp($m->harga_menu) }}</td>
@@ -46,7 +53,7 @@
                         </td>
                         <td class="p-2">
                             @php $bisa = $m->bisaDipesan(); @endphp
-                            <input type="number" name="jumlah[{{ $m->id }}]" min="0" max="99"
+                            <input type="number" name="jumlah[{{ $m->id }}]" min="0"
                                 value="{{ old('jumlah.' . $m->id, 0) }}" @disabled(!$bisa)
                                 class="w-20 border border-senja-peach rounded px-2 py-1">
                         </td>
@@ -81,4 +88,25 @@
             Lihat Daftar Pesanan
         </a>
     </form>
+
+
+    <script>
+        (function() {
+            const kolom = document.getElementById('cari-menu');
+            const baris = document.querySelectorAll('#tabel-menu tbody tr');
+            const kosong = document.getElementById('cari-kosong');
+            if (!kolom) return;
+
+            kolom.addEventListener('input', function() {
+                const kata = kolom.value.trim().toLowerCase();
+                let tampil = 0;
+                baris.forEach(function(tr) {
+                    const cocok = (tr.dataset.nama || '').toLowerCase().includes(kata);
+                    tr.hidden = !cocok;
+                    if (cocok) tampil++;
+                });
+                kosong.hidden = tampil !== 0;
+            });
+        })();
+    </script>
 @endsection

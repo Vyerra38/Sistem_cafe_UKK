@@ -186,7 +186,8 @@ const Utama: React.FC<{ akun: string; nama: string; onKeluar: () => void; onWaji
   const [langkah, setLangkah] = useState<'menu' | 'meja' | 'bayar'>('menu');
   const [akunLayar, setAkunLayar] = useState<'info' | 'ganti'>('info');
   const [menu, setMenu] = useState<MenuItem[]>([]);
-  const [keranjang, setKeranjang] = useState<Record<number, number>>({});
+  const [keranjang, setKeranjang] = useState<Record<number, string>>({});
+  const [pilih, setPilih] = useState<Record<number, string>>({});
   const [meja, setMeja] = useState<number | undefined>(undefined);
   const [metode, setMetode] = useState<'Tunai' | 'QRIS'>('Tunai');
   const [daftar, setDaftar] = useState<Ringkas[]>([]);
@@ -201,7 +202,17 @@ const Utama: React.FC<{ akun: string; nama: string; onKeluar: () => void; onWaji
   }, [onWajibGanti]);
 
   const muatMenu = useCallback(async () => {
-    try { setMenu(await api<MenuItem[]>('menu')); } catch (e) { const m = tanganiError(e); if (m) setGalat(m); }
+    try {
+      const daftarMenu = await api<MenuItem[]>('menu');
+      setMenu(daftarMenu);
+      setKeranjang((k) => {
+        const baru: Record<number, string> = {};
+        for (const [id, v] of Object.entries(k)) {
+          if (daftarMenu.find((x) => x.id === Number(id))?.bisa_dipesan) baru[Number(id)] = v;
+        }
+        return baru;
+      });
+    } catch (e) { const m = tanganiError(e); if (m) setGalat(m); }
   }, [tanganiError]);
 
   const muatPesanan = useCallback(async (senyap = false) => {
@@ -222,12 +233,45 @@ const Utama: React.FC<{ akun: string; nama: string; onKeluar: () => void; onWaji
     return () => clearTimeout(t);
   }, [sukses]);
 
-  const ubah = (id: number, d: number) =>
-    setKeranjang((k) => ({ ...k, [id]: Math.min(99, Math.max(0, (k[id] ?? 0) + d)) }));
+  const qty = (id: number) => parseInt(keranjang[id] ?? '0', 10) || 0;
 
-  const terpilih = menu.filter((m) => (keranjang[m.id] ?? 0) > 0);
-  const jumlahItem = terpilih.reduce((a, m) => a + keranjang[m.id], 0);
-  const subtotal = terpilih.reduce((a, m) => a + m.harga * keranjang[m.id], 0);
+  const jumlahPilih = (id: number) => parseInt(pilih[id] ?? '1', 10) || 0;
+
+  // tombol - dan + mengatur jumlah yang akan ditambahkan (minimal 1)
+  const ubahPilih = (id: number, d: number) => {
+    setGalat(null);
+    setPilih((p) => ({ ...p, [id]: String(Math.max(1, (parseInt(p[id] ?? '1', 10) || 1) + d)) }));
+  };
+
+  // jumlah diketik langsung: hanya angka
+  const ketikJumlah = (id: number, mentah: string) => {
+    setGalat(null);
+    const angka = mentah.replace(/\D/g, '').replace(/^0+(?=\d)/, '');
+    setPilih((p) => ({ ...p, [id]: angka }));
+  };
+
+  // kolom kosong atau 0 saat selesai mengetik: kembali ke 1
+  const rapikanPilih = (id: number) =>
+    setPilih((p) => ((parseInt(p[id] ?? '1', 10) || 0) > 0 ? p : { ...p, [id]: '1' }));
+
+  // tombol Tambah: jumlah yang dipilih dijumlahkan ke keranjang
+  const tambah = (id: number) => {
+    setGalat(null);
+    const jumlah = Math.max(1, jumlahPilih(id));
+    setKeranjang((k) => ({ ...k, [id]: String((parseInt(k[id] ?? '0', 10) || 0) + jumlah) }));
+    setPilih((p) => ({ ...p, [id]: '1' }));
+  };
+
+  const hapus = (id: number) =>
+    setKeranjang((k) => {
+      const salin = { ...k };
+      delete salin[id];
+      return salin;
+    });
+
+  const terpilih = menu.filter((m) => qty(m.id) > 0);
+  const jumlahItem = terpilih.reduce((a, m) => a + qty(m.id), 0);
+  const subtotal = terpilih.reduce((a, m) => a + m.harga * qty(m.id), 0);
   const est = perkiraan(subtotal);
 
   const pilihTab = (t: 'menu' | 'pesanan' | 'akun') => {
@@ -241,15 +285,20 @@ const Utama: React.FC<{ akun: string; nama: string; onKeluar: () => void; onWaji
     setGalat(null);
     setMengirim(true);
     try {
-      const items = terpilih.map((m) => ({ menu_id: m.id, jumlah: keranjang[m.id] }));
+      const items = terpilih.map((m) => ({ menu_id: m.id, jumlah: qty(m.id) }));
       const s = await api<Struk>('pesanan', 'POST', { nomor_meja: meja, metode_pembayaran: metode, items });
       setKeranjang({}); setMeja(undefined); setLangkah('menu');
       setTab('pesanan');
       setSukses(`Pesanan berhasil dibuat. Nomor pesanan #${s.id}`);
       muatPesanan(); muatMenu();
     } catch (e) {
-      const m = tanganiError(e);
-      if (m) setGalat(m);   // "Stok tidak cukup: ..." dari server
+      if (e instanceof ApiError && e.kode === 'stok_habis') {
+        setGalat(e.message);   // "Stok habis"
+        setLangkah('menu');
+      } else {
+        const m = tanganiError(e);
+        if (m) setGalat(m);
+      }
       muatMenu();
     } finally { setMengirim(false); }
   };
@@ -275,7 +324,7 @@ const Utama: React.FC<{ akun: string; nama: string; onKeluar: () => void; onWaji
         {tab === 'menu' && langkah === 'menu' && (
           <div className="grid-menu">
             {menu.map((m) => {
-              const q = keranjang[m.id] ?? 0;
+              const dikeranjang = qty(m.id);
               return (
                 <div className="kartu" key={m.id}>
                   <div className="gambar" aria-hidden="true">{m.nama.charAt(0)}</div>
@@ -283,14 +332,28 @@ const Utama: React.FC<{ akun: string; nama: string; onKeluar: () => void; onWaji
                   <span className="harga">{rupiah(m.harga)}</span>
                   {!m.bisa_dipesan ? (
                     <button className="btn btn-habis" disabled>{m.status}</button>
-                  ) : q === 0 ? (
-                    <button className="btn btn-garis" onClick={() => ubah(m.id, 1)}>Tambah</button>
                   ) : (
-                    <div className="stepper">
-                      <button aria-label={`Kurangi ${m.nama}`} onClick={() => ubah(m.id, -1)}>-</button>
-                      <span>{q}</span>
-                      <button aria-label={`Tambah ${m.nama}`} onClick={() => ubah(m.id, 1)}>+</button>
-                    </div>
+                    <>
+                      {dikeranjang > 0 && (
+                        <div className="di-keranjang">
+                          <span>Di keranjang: <strong>{dikeranjang}</strong></span>
+                          <button className="btn-teks" onClick={() => hapus(m.id)}>Hapus</button>
+                        </div>
+                      )}
+                      <div className="stepper">
+                        <button aria-label={`Kurangi jumlah ${m.nama}`} onClick={() => ubahPilih(m.id, -1)}>-</button>
+                        <input
+                          type="text" inputMode="numeric" pattern="[0-9]*" maxLength={9}
+                          aria-label={`Jumlah ${m.nama}`}
+                          value={pilih[m.id] ?? '1'}
+                          onChange={(e) => ketikJumlah(m.id, e.target.value)}
+                          onFocus={(e) => e.target.select()}
+                          onBlur={() => rapikanPilih(m.id)}
+                        />
+                        <button aria-label={`Tambah jumlah ${m.nama}`} onClick={() => ubahPilih(m.id, 1)}>+</button>
+                      </div>
+                      <button className="btn btn-garis" onClick={() => tambah(m.id)}>Tambah</button>
+                    </>
                   )}
                 </div>
               );
@@ -319,7 +382,7 @@ const Utama: React.FC<{ akun: string; nama: string; onKeluar: () => void; onWaji
                 <thead><tr><th>Jml</th><th>Nama</th><th>Harga</th></tr></thead>
                 <tbody>
                   {terpilih.map((m) => (
-                    <tr key={m.id}><td>{keranjang[m.id]}</td><td>{m.nama}</td><td>{rupiah(m.harga * keranjang[m.id])}</td></tr>
+                    <tr key={m.id}><td>{qty(m.id)}</td><td>{m.nama}</td><td>{rupiah(m.harga * qty(m.id))}</td></tr>
                   ))}
                 </tbody>
               </table>
